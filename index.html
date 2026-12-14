@@ -1,4 +1,4 @@
-<!--HT333:HEADER · HYPERTRACK v3.33 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT334:HEADER · HYPERTRACK v3.34 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.33</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.34</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -672,7 +672,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.33</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.34</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -4357,12 +4357,12 @@ function spawnOb(type,lane,z,y){
   o.g.position.set(o.x,o.baseY,z);o.g.visible=true;
   return o;
 }
-function spawnOrb(x,y,z){for(const o of orbs)if(!o.active){o.active=true;o.baseY=y;o.mOff=0;o.ph=rand(0,6.3); /*HT328:B8R*/
+function spawnOrb(x,y,z){for(const o of orbs)if(!o.active){o.active=true;o.baseY=y;o.mOff=0;o.pz=undefined;o.ph=rand(0,6.3); /*HT328:B8R*/
   o.g.position.set(x,y,z);o.g.visible=true;return;}}
 function orbLine(lane,z0,n,dz){for(let i=0;i<n;i++)spawnOrb(LANES[lane],.95,z0-i*(dz||2.4));}
 function orbArc(lane,zc){for(let i=0;i<7;i++){const t=i/6;spawnOrb(LANES[lane],.85+2.25*Math.sin(Math.PI*t),zc+(t-.5)*8.0);}}
 function spawnPick(kind,lane,z){for(const p of pickups)if(p.kind===kind&&!p.active){
-  p.active=true;p.mOff=0;p.g.position.set(LANES[lane],1.15,z);p.g.visible=true;return;}}
+  p.active=true;p.mOff=0;p.pz=undefined;p.g.position.set(LANES[lane],1.15,z);p.g.visible=true;return;}}
 
 /* ═══════════════ BOSS MESHES ═══════════════ */
 function buildBoss(){
@@ -5477,16 +5477,19 @@ function collisions(){
       }
     }
   }
-  const magR=G.magnet>0?180:(G.boosting?22:7); /* без бонуса «Магнит» орбы почти не притягиваются (радиус ~2.6 м) */
+  const magR=G.magnet>0?(G.boosting?330:200):(G.boosting?22:7); /* без бонуса «Магнит» орбы почти не притягиваются (радиус ~2.6 м) */
   for(const o of orbs){
     if(!o.active)continue;
     const p=o.g.position;
     o.g.rotation.y+=.055;o.g.rotation.x+=.022;
     o.g.children[1].rotation.y-=.09;
     p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+(o.mOff||0); /*HT328:B8*/
+    const pz0=(o.pz===undefined||Math.abs(p.z-o.pz)>14)?p.z:o.pz;
     const dx=p.x-sx,dy=p.y-sy,dz=p.z,d2=dx*dx+dy*dy+dz*dz;
-    if(d2<magR&&d2>1){const k=G.magnet>0?.24:.13;p.x-=dx*k;p.z-=dz*k*.8;o.mOff=Math.max(.3-o.baseY,Math.min(1.2,(o.mOff||0)-dy*k));p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+o.mOff;} /*HT328:MAG*/
-    if(Math.abs(p.z)<1.6&&Math.abs(p.x-sx)<1.25&&Math.abs(p.y-sy)<1.45){
+    if(d2<magR&&d2>1){const k=G.magnet>0?.5:.13;p.x-=dx*k;p.z-=dz*k*.8;o.mOff=Math.max(.3-o.baseY,Math.min(1.2,(o.mOff||0)-dy*k));p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+o.mOff;} /*HT328:MAG*/
+    const crossed=pz0<-1.6&&p.z>1.6,near=G.magnet>0&&(p.x-sx)*(p.x-sx)+(p.y-sy)*(p.y-sy)+p.z*p.z<9; /* пролёт за кадр / магнит: орбы не «проскакивают» без сбора */
+    o.pz=p.z;
+    if((Math.abs(p.z)<1.6||crossed||near)&&Math.abs(p.x-sx)<(near?3:1.25)&&Math.abs(p.y-sy)<(near?3:1.45)){
       o.active=false;o.g.visible=false;G.orbsGot++;addCoins(1);
       const b=26*G.mult*(G.boosting?2:1);addScore(b);addHeat(1);gainBoost(5);
       missionProgress('orbs',1);popup('+'+b,'p-orb');SFX.orb();
@@ -5500,7 +5503,8 @@ function collisions(){
     const q=p.g.position;q.y=1.15+Math.sin(G.t*2.4)*.14+(p.mOff||0); /*HT328:B8*/
     const dx=q.x-sx,dy=q.y-sy,d2=dx*dx+dy*dy+q.z*q.z;
     if(G.magnet>0&&d2<180&&d2>1){q.x-=dx*.16;p.mOff=Math.max(-.85,Math.min(1.2,(p.mOff||0)-dy*.16));q.y=1.15+Math.sin(G.t*2.4)*.14+p.mOff;} /*HT328:MAG*/
-    if(Math.abs(q.z)<1.8&&Math.abs(q.x-sx)<1.5&&Math.abs(q.y-sy)<1.7){
+    const pcr=(p.pz!==undefined&&p.pz<-1.8&&q.z>1.8&&Math.abs(p.pz-q.z)<14);p.pz=q.z;
+    if((Math.abs(q.z)<1.8||pcr)&&Math.abs(q.x-sx)<1.5&&Math.abs(q.y-sy)<1.7){
       p.active=false;p.g.visible=false;
       burst(q.x,q.y,q.z,30,[world.PK[p.kind].c,0xffffff],8,.85,2.7,3);
       activatePick(p.kind);
