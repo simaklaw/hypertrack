@@ -1,4 +1,4 @@
-<!--HT331:HEADER · HYPERTRACK v3.31 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT332:HEADER · HYPERTRACK v3.32 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.31</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.32</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -672,7 +672,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.31</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.32</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -4351,7 +4351,7 @@ function getOb(type){for(const o of obstacles)if(o.type===type&&!o.active)return
 function spawnOb(type,lane,z,y){
   const o=getOb(type);if(!o)return null;
   o.active=true;o.lane=lane;o.x=(type==='gate'||type==='over')?0:LANES[lane];
-  o.passed=false;o.overlapped=false;o.hit=false;o.ph=rand(0,6.3);o.phase=true;
+  o.passed=false;o.overlapped=false;o.hit=false;o.pz=undefined;o.ph=rand(0,6.3);o.phase=true;
   if(y!==undefined)o.baseY=y;
   if(type==='rock'){o.g.scale.setScalar(rand(.88,1.22));o.g.rotation.set(rand(0,6),rand(0,6),rand(0,6));}
   o.g.position.set(o.x,o.baseY,z);o.g.visible=true;
@@ -5448,7 +5448,11 @@ function collisions(){
         if(c<1.1)wfT=Math.min(wfT,Math.max(.22,(c-.04)/1.05));
       }
     }
-    if(Math.abs(z)<o.zh+1.15){
+    /* ПРОХОД СКВОЗЬ ПРЕПЯТСТВИЕ: на высокой скорости и низком FPS за кадр объект проскакивает окно удара —
+       считаем и путь за кадр (pz→z), иначе корабль «бессмертный» */
+    const pz=(o.pz===undefined||Math.abs(z-o.pz)>14)?z:o.pz;o.pz=z;
+    const zw=o.zh+1.15,crossed=(pz<-zw&&z>zw);
+    if(Math.abs(z)<zw||crossed){
       o.overlapped=true;
       let hit=false;
       if(o.type==='wall'||o.type==='mover'||o.type==='pulse')hit=Math.abs(sx-o.x)<1.36;
