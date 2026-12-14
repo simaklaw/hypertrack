@@ -1,4 +1,4 @@
-<!--HT336:HEADER · HYPERTRACK v3.36 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT337:HEADER · HYPERTRACK v3.37 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.36</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.37</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -644,6 +644,9 @@ body[data-tab="hangar"] #hgView{display:block}
 .cTx b{font:700 11.5px var(--mono);color:var(--text)}.cTx span{font:10.5px var(--mono);color:var(--dim)}
 .cAct{display:flex;flex-direction:column;gap:4px}.cAct button{font:700 10px var(--mono);padding:5px 8px;cursor:pointer;color:var(--text);background:rgba(12,6,30,.8);border:1px solid rgba(139,92,246,.35)}
 .cAct .cTog:not(:disabled){border-color:var(--cyan);color:var(--cyan)}.cAct .cBuy{color:var(--gold)}.cAct button:disabled{opacity:.4;cursor:default}
+.mtabs button{font-size:10px!important;letter-spacing:.06em!important;padding-left:2px!important;padding-right:2px!important}
+.slotGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.slotC{display:flex;flex-direction:column;gap:3px;padding:9px;background:rgba(12,6,30,.55);border:1px solid rgba(139,92,246,.22)}
+.slotC .sIc{font-size:20px}.slotC b{font:700 11px var(--mono)}.slotC span{font:700 11px var(--mono)}.slotC small{font:10px var(--mono);color:var(--dim)}
 </style>
 
 </head>
@@ -695,7 +698,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.36</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.37</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -707,6 +710,7 @@ body[data-tab="hangar"] #hgView{display:block}
   <nav class="mtabs" id="mTabs">
     <button data-t="fly" class="act">ПОЛЁТ</button>
     <button data-t="hangar">АНГАР</button>
+    <button data-t="parts">ДЕТАЛИ</button>
     <button data-t="shop">МАГАЗИН<i id="monDot" class="monDot"></i></button>
     <button data-t="ach">НАГРАДЫ</button>
     <button data-t="set">НАСТРОЙКИ</button>
@@ -749,6 +753,7 @@ body[data-tab="hangar"] #hgView{display:block}
         <div id="tuneRow"></div>
       </div>
     </section>
+    <section class="mtab" data-t="parts"><div id="monParts"></div></section>
     <section class="mtab" data-t="shop"><div id="monShop"></div></section>
     <section class="mtab" data-t="ach">
       <div class="segLbl">Достижения</div>
@@ -2498,7 +2503,8 @@ const TUNE=[
 ];
 let tune=Object.assign({own:{},on:{}},LS.get('hl3_tune',{}));
 let upg=Object.assign({tank:0,magnet:0,dash:0,armor:0,regen:0,agile:0,coin:0,power:0},LS.get('hl3_upg',{}));
-const dashCooldown=()=>Math.max(1.5,4.2-.5*upg.dash);
+const dashCooldown=()=>Math.max(1.2,4.2-.5*upg.dash-PMOD('wings'));
+function PMOD(k){try{return MON.pmod(k);}catch(e){return 0;}}
 const bestKey=()=>dailyRun?('D'+todayKey()+'_'+diffKey):diffKey;
 const DAILY_POOL=[
   {t:'dist',n:2500,rw:180,l:'ПРОЙДИ 2500 М'},
@@ -4894,7 +4900,7 @@ function toMenu(){bankCoins();resetRun();setMode('menu');updateMenuChips();build
    монеты капают по ходу забега (орбы, чистые манёвры, near-miss, кольца, сектора, цели, боссы), конвертер даёт +12%/ур.;
    в хранилище они переносятся при смене сектора, паузе, выходе и в конце забега — смерть ничего не отнимает. */
 function addCoins(n){
-  G.coinF+=n*(1+.12*upg.coin);
+  G.coinF+=n*(1+.12*upg.coin+PMOD('plating'));
   const v=Math.floor(G.coinF);
   if(v>G.coins){G.coins=v;const e=$('coinNow');if(e){e.textContent=v;const r=$('coinRow');r.classList.remove('gain');void r.offsetWidth;r.classList.add('gain');}scheduleCoinSave();}
 }
@@ -5181,9 +5187,9 @@ function toggleBoost(){
 function activatePick(kind){
   SFX.pickup();vib(18);
   if(kind==='shield'){G.shield=true;popup('ЩИТ АКТИВЕН','p-shield');flash('rgba(61,255,181,.4)',.2);buildHull();}
-  else if(kind==='magnet'){const d=7+1.5*upg.magnet;G.magnet=d;popup('МАГНИТ '+Math.round(d)+'с','p-bonus');flash('rgba(159,216,255,.35)',.18);}
-  else if(kind==='x2'){G.x2=9+1.5*upg.power;popup('×2 ОЧКИ '+Math.round(G.x2)+'с','p-boost');flash('rgba(255,215,94,.35)',.18);}
-  else if(kind==='slow'){G.slow=4.5+.8*upg.power;popup('ЗАМЕДЛЕНИЕ','p-bonus');flash('rgba(180,92,255,.35)',.2);}
+  else if(kind==='magnet'){const d=(7+1.5*upg.magnet)*(1+PMOD('core'));G.magnet=d;popup('МАГНИТ '+Math.round(d)+'с','p-bonus');flash('rgba(159,216,255,.35)',.18);}
+  else if(kind==='x2'){G.x2=(9+1.5*upg.power)*(1+PMOD('core'));popup('×2 ОЧКИ '+Math.round(G.x2)+'с','p-boost');flash('rgba(255,215,94,.35)',.18);}
+  else if(kind==='slow'){G.slow=(4.5+.8*upg.power)*(1+PMOD('core'));popup('ЗАМЕДЛЕНИЕ','p-bonus');flash('rgba(180,92,255,.35)',.2);}
   else if(kind==='repair'){
     if(G.hull<G.maxHull){G.hull++;popup('КОРПУС +1','p-shield');buildHull();}
     else{addScore(500);popup('+500','p-shield');}
@@ -5546,7 +5552,7 @@ function runSim(dt){
   const D=DIFFS[diffKey];
   const slowK=G.slow>0?.52:1;
   G.speed=Math.min(D.max,D.base+G.dist*(D.max-D.base)/2700);
-  if(G.boosting){G.boost-=27*dt;if(G.boost<=0){G.boost=0;G.boosting=false;SFX.boostOff();}}
+  if(G.boosting){G.boost-=27*dt*(1-PMOD('engine'));if(G.boost<=0){G.boost=0;G.boosting=false;SFX.boostOff();}}
   G.effSpeed=G.speed*(G.boosting?1.52:1)*slowK;
   const dz=G.effSpeed*dt;
   G.dist+=dz;if(!G.hitTaken)G.distNoHit+=dz;
@@ -5760,7 +5766,7 @@ $('btnMuteM').addEventListener('click',()=>{ensureAudio();setMute(!muted);SFX.cl
 function showTab(tn){
   document.querySelectorAll('#mTabs button').forEach(x=>x.classList.toggle('act',x.dataset.t===tn));
   document.querySelectorAll('.mtab').forEach(x=>x.classList.toggle('act',x.dataset.t===tn));
-  document.body.dataset.tab=tn;HG.mode();if(tn==='shop'&&MON.render)MON.render();
+  document.body.dataset.tab=tn;HG.mode();if(tn==='shop'&&MON.render)MON.render();if(tn==='parts'&&MON.renderParts)MON.renderParts();
 }
 document.querySelectorAll('#mTabs button').forEach(b=>b.addEventListener('click',()=>{ensureAudio();SFX.click();showTab(b.dataset.t);}));
 function buildAchList(){
@@ -6651,7 +6657,7 @@ function updateMenuChips(){
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
 
-/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.36) ═══════════════
+/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.37) ═══════════════
    Правила (см. MONETIZATION.md в репозитории): игрок всегда выбирает сам; реклама только за награду; без фальшивых таймеров;
    принудительная (interstitial) реклама ВЫКЛЮЧЕНА, пока не подключён настоящий провайдер.
    Провайдеры: window.HTAds {rewarded(placement)->Promise<bool>, interstitial()->Promise}, window.HTPay {buy(id)->Promise<bool>}.
@@ -6664,7 +6670,7 @@ const MON={
     dailyE:[120,200,300,500,800],dailyAdFrom:3,streak7:1500,shareE:500,
     inter:{minRuns:3,minSec:120,skipFirst:3}
   },
-  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
+  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,parts:{},eq:{},pBoxT:0,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
   save(){LS.set('hl3_mon',MON.s);},
   live(){return !!(window.HTAds||window.HTPay);},
   revived:false
@@ -6740,7 +6746,7 @@ MON.share=function(){
   else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{toast('ТЕКСТ СКОПИРОВАН');done();},()=>toast(text));}catch(e){toast(text);}}
 };
 
-/* ——— расходники на забег (v3.36): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
+/* ——— расходники на забег (v3.37): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
 MON.CONS=[
   {k:'shield',n:'ЩИТ СТАРТА',d:'Щит с первой секунды',c:120,ic:'⬡'},
   {k:'magnet',n:'МАГНИТ СТАРТА',d:'Притягивает орбы в начале',c:100,ic:'◎'},
@@ -6774,6 +6780,45 @@ MON.applyCons=function(){
   if(used.includes('hull')){G.maxHull++;G.hull++;}
   if(used.includes('boost')){G.boost=100;}
   buildHull();updateBonusRow();
+};
+
+/* ——— комплектующие корабля (v3.37): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
+MON.SLOTS=[{k:'engine',n:'ДВИГАТЕЛЬ',ic:'🔥',u:'форсаж расходуется медленнее',f:v=>'−'+Math.round(v*100)+'%'},
+ {k:'core',n:'ЯДРО',ic:'◉',u:'бонусы длятся дольше',f:v=>'+'+Math.round(v*100)+'%'},
+ {k:'wings',n:'КРЫЛЬЯ',ic:'⟁',u:'рывок перезаряжается быстрее',f:v=>'−'+v.toFixed(1)+' с'},
+ {k:'plating',n:'ОБШИВКА',ic:'⬢',u:'больше энергии за забег',f:v=>'+'+Math.round(v*100)+'%'}];
+MON.RAR=[{n:'ОБЫЧНАЯ',c:'#9fd8ff',cost:300,sell:40,odds:.70},{n:'РЕДКАЯ',c:'#b45cff',cost:1200,sell:120,odds:.25},{n:'ЭПИЧЕСКАЯ',c:'#ffd75e',cost:4000,sell:300,odds:.05}];
+MON.PART={engine:[['ИОННЫЙ',.08],['ПЛАЗМЕННЫЙ',.16],['АНТИМАТЕРИЯ',.25]],core:[['КВАРЦЕВОЕ',.10],['ИЗОТОПНОЕ',.20],['ЗВЁЗДНОЕ',.30]],
+ wings:[['ЛЁГКИЕ',.2],['КАРБОНОВЫЕ',.4],['ИМПУЛЬСНЫЕ',.6]],plating:[['СТАЛЬНАЯ',.05],['ТИТАНОВАЯ',.10],['НАНОБРОНЯ',.16]]};
+MON.pmod=function(slot){const id=S.eq[slot];if(!id)return 0;const r=+id.split(':')[1];const a=MON.PART[slot];return a&&a[r]?a[r][1]:0;};
+MON.giveRoll=function(){
+  let r=Math.random(),ri=0,a=0;for(let i=0;i<3;i++){a+=MON.RAR[i].odds;if(r<a){ri=i;break;}ri=2;}
+  const sl=MON.SLOTS[(Math.random()*4)|0],id=sl.k+':'+ri;
+  if(S.parts[id]){addE(MON.RAR[ri].sell);return {dup:true,id:id,e:MON.RAR[ri].sell};}
+  S.parts[id]=1;if(!S.eq[sl.k]||+S.eq[sl.k].split(':')[1]<ri)S.eq[sl.k]=id;MON.save();return {dup:false,id:id};
+};
+const pName=id=>{const [k,r]=id.split(':');return MON.RAR[+r].n+' '+MON.PART[k][+r][0];};
+MON.renderParts=function(){
+  const el=$('monParts');if(!el)return;
+  const pbLeft=S.pBoxT+6*36e6-Date.now();
+  let h='<div class="segLbl">Установлено</div><div class="slotGrid">';
+  MON.SLOTS.forEach(sl=>{const id=S.eq[sl.k],r=id?+id.split(':')[1]:-1;
+    h+='<div class="slotC"><div class="sIc">'+sl.ic+'</div><b>'+sl.n+'</b><span style="color:'+(id?MON.RAR[r].c:'var(--dim)')+'">'+(id?MON.PART[sl.k][r][0]+' · '+sl.f(MON.PART[sl.k][r][1]):'пусто')+'</span><small>'+sl.u+'</small></div>';});
+  h+='</div><div class="segLbl">Контейнер деталей</div><div class="msCard"><div class="msD">Случайная деталь: обычная 70% · редкая 25% · эпическая 5%. Повтор продаётся за ⚡ (40 / 120 / 300).</div>'+
+     '<button class="bigbtn msBtn" id="pbBuy">ОТКРЫТЬ · 450 ⚡</button>'+
+     '<button class="ghostbtn msBtn" id="pbAd" '+(pbLeft>0?'disabled':'')+'>'+(pbLeft>0?'БЕСПЛАТНЫЙ ЧЕРЕЗ '+left(pbLeft):'БЕСПЛАТНО · РОЛИК (раз в 6 ч)')+'</button></div>';
+  MON.SLOTS.forEach(sl=>{h+='<div class="segLbl">'+sl.n+' · '+sl.u+'</div>';
+    MON.PART[sl.k].forEach((pt,ri)=>{const id=sl.k+':'+ri,own=!!S.parts[id],eq=S.eq[sl.k]===id,R=MON.RAR[ri];
+      h+='<div class="cons'+(eq?' on':'')+'"><div class="cTx"><b style="color:'+R.c+'">'+pt[0]+'</b><span>'+R.n+' · '+sl.f(pt[1])+'</span></div><div class="cAct">'+
+        (own?'<button class="cTog" data-eq="'+id+'">'+(eq?'✓ УСТАНОВЛЕНО':'УСТАНОВИТЬ')+'</button>':'<button class="cBuy" data-pb="'+id+'">КУПИТЬ · '+fmt(R.cost)+' ⚡</button>')+'</div></div>';});});
+  el.innerHTML=h;
+  const show=r=>{if(r.dup)toast('ПОВТОР: ПРОДАНО +'+r.e+' ⚡');else toast('НОВАЯ ДЕТАЛЬ: '+pName(r.id));SFX.pickup&&SFX.pickup();MON.renderParts();updateMenuChips();};
+  $('pbBuy').onclick=()=>{if(credits<450){SFX.deny();toast('НЕ ХВАТАЕТ ЭНЕРГИИ: НУЖНО 450⚡');return;}credits-=450;LS.set('hl3_credits',credits);show(MON.giveRoll());};
+  const pa=$('pbAd');if(pa&&!pa.disabled)pa.onclick=()=>{pa.disabled=true;MON.rewarded('pbox','Контейнер деталей').then(ok=>{if(ok){S.pBoxT=Date.now();MON.save();show(MON.giveRoll());}else pa.disabled=false;});};
+  el.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const id=b.dataset.eq;S.eq[id.split(':')[0]]=id;MON.save();SFX.click();MON.renderParts();});
+  el.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{const id=b.dataset.pb,R=MON.RAR[+id.split(':')[1]];
+    if(credits<R.cost){SFX.deny();toast('НЕ ХВАТАЕТ ЭНЕРГИИ: НУЖНО '+fmt(R.cost)+'⚡');return;}
+    credits-=R.cost;LS.set('hl3_credits',credits);S.parts[id]=1;S.eq[id.split(':')[0]]=id;MON.save();SFX.pickup&&SFX.pickup();toast('УСТАНОВЛЕНО: '+pName(id));MON.renderParts();updateMenuChips();});
 };
 /* ——— нехватка энергии: одно мягкое предложение за сессию ——— */
 let lowShown=false;
