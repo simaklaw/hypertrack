@@ -1,4 +1,4 @@
-<!--HT339:HEADER · HYPERTRACK v3.39 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT340:HEADER · HYPERTRACK v3.40 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.39</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.40</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -701,7 +701,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.39</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.40</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -2406,6 +2406,7 @@ function makeRTs(w,h){
 function pass(mat,target){quad.material=mat;renderer.setRenderTarget(target);renderer.render(postScene,postCam);}
 let bloomOn=true;
 function renderFrame(){
+  try{garageFrame();}catch(e){GAR.on=false;}
   renderer.setRenderTarget(rtScene);renderer.render(scene,camera);
   if(bloomOn){
     pass(brightMat,rtA);
@@ -5947,6 +5948,7 @@ function hgFlip(A,W,H,out){
 }
 /* угловые скобки на 2D-иконке */
 function hgDrawBrackets(ctx,r,col){
+  return; /* v3.40: жёлтые рамки убраны */
   const [x0,y0,x1,y1]=r,L=Math.min(22,(x1-x0)*.32,(y1-y0)*.32);
   ctx.save();ctx.lineWidth=3.4;ctx.lineCap='square';ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=9;
   ctx.beginPath();
@@ -5955,6 +5957,78 @@ function hgDrawBrackets(ctx,r,col){
   ctx.moveTo(x1,y1-L);ctx.lineTo(x1,y1);ctx.lineTo(x1-L,y1);
   ctx.moveTo(x0+L,y1);ctx.lineTo(x0,y1);ctx.lineTo(x0,y1-L);
   ctx.stroke();ctx.restore();
+}
+
+/* ═══════════════ ГАРАЖ (v3.40): зал в стиле тюнинг-гаража вместо трассы ═══════════════
+   Только геометрия + эмиссия (без новых источников света: не нагружает игру). Мир прячется на время просмотра. */
+const GAR={g:null,hid:[],on:false};
+function garageBuild(){
+  const g=new THREE.Group();g.visible=false;const env=shipEnvMap();
+  const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c;};
+  /* пол: полированный бетон, разметка, плитка, кольцо подиума */
+  const floorC=cv(1024,1024,(x,w,h)=>{
+    x.fillStyle='#0b0b12';x.fillRect(0,0,w,h);
+    for(let i=0;i<4000;i++){x.fillStyle='rgba(255,255,255,'+(Math.random()*.035)+')';x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2);}
+    x.strokeStyle='rgba(120,140,190,.22)';x.lineWidth=2;
+    for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*w/8,0);x.lineTo(i*w/8,h);x.stroke();x.beginPath();x.moveTo(0,i*h/8);x.lineTo(w,i*h/8);x.stroke();}
+    x.strokeStyle='rgba(255,210,60,.55)';x.lineWidth=14;x.setLineDash([46,34]);x.strokeRect(70,70,w-140,h-140);x.setLineDash([]);
+    x.strokeStyle='rgba(34,224,255,.55)';x.lineWidth=5;x.beginPath();x.arc(w/2,h/2,w*.30,0,7);x.stroke();
+    x.strokeStyle='rgba(255,45,149,.45)';x.lineWidth=3;x.beginPath();x.arc(w/2,h/2,w*.34,0,7);x.stroke();
+  });
+  const floorT=tex(floorC,true);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.MeshStandardMaterial({map:floorT,color:0xffffff,metalness:.55,roughness:.2,envMap:env,envMapIntensity:1.3}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=0;g.add(floor);
+  /* подиум-поворотный круг со свечением */
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(4.3,4.5,.12,64),new THREE.MeshStandardMaterial({color:0x14141c,metalness:.85,roughness:.26,envMap:env,envMapIntensity:1.6}));
+  ped.position.y=.06;g.add(ped);
+  const ring=(r,col,w)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,w,8,96),new THREE.MeshBasicMaterial({color:col,toneMapped:false}));m.rotation.x=Math.PI/2;m.position.y=.13;return m;};
+  g.add(ring(4.28,0x22e0ff,.035));g.add(ring(3.55,0xff2d95,.02));
+  /* стены: тёмные панели + рёбра ворот + неоновые полосы */
+  const wallC=cv(2048,512,(x,w,h)=>{
+    x.fillStyle='#0a0a14';x.fillRect(0,0,w,h);
+    for(let i=0;i<32;i++){const px=i*w/32;x.fillStyle=i%2?'#10101c':'#0c0c17';x.fillRect(px,0,w/32,h);x.fillStyle='rgba(120,140,200,.25)';x.fillRect(px,0,2,h);}
+    for(let j=1;j<6;j++){x.fillStyle='rgba(120,140,200,.18)';x.fillRect(0,j*h/6,w,2);}
+    for(let i=0;i<32;i++)for(let j=0;j<6;j++){x.fillStyle='rgba(200,215,255,.35)';[[8,8],[w/32-10,8],[8,h/6-10],[w/32-10,h/6-10]].forEach(p=>{x.beginPath();x.arc(i*w/32+p[0],j*h/6+p[1],1.8,0,7);x.fill();});}
+    const neon=(y,col)=>{x.fillStyle=col;x.shadowColor=col;x.shadowBlur=22;x.fillRect(0,y,w,7);x.shadowBlur=0;};
+    neon(h*.20,'#22e0ff');neon(h*.80,'#ff2d95');
+    for(let i=0;i<8;i++){x.fillStyle='rgba(255,210,60,.22)';x.fillRect(i*w/8+w/16-60,h*.88,120,h*.12);}
+  });
+  const wallT=tex(wallC,true);wallT.wrapS=THREE.RepeatWrapping;wallT.repeat.set(2,1);
+  const wall=new THREE.Mesh(new THREE.CylinderGeometry(28,28,15,64,1,true),new THREE.MeshStandardMaterial({map:wallT,side:THREE.BackSide,metalness:.5,roughness:.45,envMap:env,envMapIntensity:.7,emissive:0x1a1a30,emissiveIntensity:.35}));
+  wall.position.y=7.5;g.add(wall);
+  const ceil=new THREE.Mesh(new THREE.CircleGeometry(28,48),new THREE.MeshBasicMaterial({color:0x05050a}));ceil.rotation.x=Math.PI/2;ceil.position.y=15;g.add(ceil);
+  /* потолочные софтбоксы — главные блики на корпусе и бонус для свечения */
+  const lm=new THREE.MeshBasicMaterial({color:0xdfe8ff,toneMapped:false});
+  for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,15),lm);b.position.set(-8+i*4,11,0);g.add(b);}
+  [[-1,0xff2d95],[1,0x22e0ff]].forEach(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.4,22),new THREE.MeshBasicMaterial({color:s[1],toneMapped:false}));b.position.set(s[0]*13,6,0);g.add(b);});
+  /* колонны с неоном по периметру */
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2,c=new THREE.Mesh(new THREE.BoxGeometry(.7,14,.7),new THREE.MeshStandardMaterial({color:0x0e0e18,metalness:.8,roughness:.3,envMap:env}));
+    c.position.set(Math.cos(a)*21,7,Math.sin(a)*21);g.add(c);
+    const n=new THREE.Mesh(new THREE.BoxGeometry(.12,13,.12),new THREE.MeshBasicMaterial({color:i%2?0x22e0ff:0xff2d95,toneMapped:false}));n.position.set(Math.cos(a)*20.6,7,Math.sin(a)*20.6);g.add(n);}
+  scene.add(g);GAR.g=g;
+}
+function garageApply(on){
+  if(on===GAR.on)return;
+  if(on){
+    if(!GAR.g)garageBuild();
+    GAR.g.visible=true;GAR.on=true;
+    GAR.bg=scene.background;GAR.fog=scene.fog;scene.background=new THREE.Color(0x05050a);
+    scene.fog=new THREE.FogExp2(0x05050a,.011);
+  }else{
+    GAR.on=false;if(GAR.g)GAR.g.visible=false;
+    GAR.hid.forEach(o=>{o.visible=true;});GAR.hid.length=0;
+    if(GAR.bg!==undefined)scene.background=GAR.bg;if(GAR.fog){scene.fog=GAR.fog;}
+  }
+}
+/* каждый кадр: прячем всё, что не относится к гаражу/кораблю (мир, трасса, планеты) */
+function garageFrame(){
+  const want=HG.on&&!HG.broken&&(G.mode==='menu');
+  if(!want){garageApply(false);return;}
+  garageApply(true);
+  const ch=scene.children;
+  for(let i=0;i<ch.length;i++){const o=ch[i];
+    if(o===shipG||o===GAR.g||o===shipShadow||o===shipGlow||o.isLight||!o.visible)continue;
+    o.visible=false;GAR.hid.push(o);}
 }
 
 /* ── состояние ангара ── */
@@ -6078,7 +6152,7 @@ function hgBrkUpdate(){
   const box=(HG.on&&!HG.cmp)?hgBracketBox():null;
   HG.box=box;
   if(box){hgBrkShape(box);HG.brk.mat.color.setHex(hgOwned()?0x22e0ff:0xffc233);}
-  HG.brk.g.visible=!!box;
+  HG.brk.g.visible=false;
 }
 
 /* ── камера просмотра ── */
@@ -6088,8 +6162,10 @@ function hgFocus(snap){
   const fr=hgFrameOf(hgView(kind,id),kind==='skin'?HG_SHIPBOX:hgItemBox(kind,id));
   const Rs=kind==='skin'?HG_R:Math.max(fr.R*1.1,1.2);
   const w=HG.win,d=hgFitRegion(Rs,HG_FOV,w.h||innerHeight,w.rw||innerWidth*.6,w.rh||innerHeight*.5,.14);
-  HG.az0=HG.az+hgWrap(fr.az-HG.az);HG.el0=fr.el;HG.dist0=d;HG.dFit=d;HG.fx0=fr.L.slice();
-  if(snap){HG.az=HG.az0;HG.el=HG.el0;HG.dist=d;HG.fx=fr.L.slice();}
+  /* v3.40: корабль виден целиком на любой вкладке; деталь задаёт только ракурс */
+  const frS=hgFrameOf(HG_SKINV,HG_SHIPBOX),dS=hgFitRegion(HG_R,HG_FOV,w.h||innerHeight,w.rw||innerWidth*.6,w.rh||innerHeight*.5,.14);
+  HG.az0=HG.az+hgWrap(fr.az-HG.az);HG.el0=Math.max(.2,Math.min(fr.el,.5));HG.dist0=dS*1.08;HG.dFit=dS*1.08;HG.fx0=frS.L.slice();
+  if(snap){HG.az=HG.az0;HG.el=HG.el0;HG.dist=HG.dist0;HG.fx=HG.fx0.slice();}
   HG.idle=0;
 }
 function hgCam(tgt,look,dt){
@@ -6120,8 +6196,8 @@ function hgLayout(force){
 const _hgv=new THREE.Vector3();
 function hgDeco(){
   const b=HG.brk,tag=$('hgTag');
-  const show=!!(b&&HG.on&&HG.box&&!HG.cmp);
-  if(b)b.g.visible=show;
+  const show=false; /* v3.40: рамки и подпись убраны */
+  if(b)b.g.visible=false;
   if(!tag)return;
   if(!show){tag.classList.remove('on');return;}
   const t=clamp(HG.dist*.0042,.006,.03);
@@ -6662,7 +6738,7 @@ function updateMenuChips(){
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
 
-/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.39) ═══════════════
+/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.40) ═══════════════
    Правила (см. MONETIZATION.md в репозитории): игрок всегда выбирает сам; реклама только за награду; без фальшивых таймеров;
    принудительная (interstitial) реклама ВЫКЛЮЧЕНА, пока не подключён настоящий провайдер.
    Провайдеры: window.HTAds {rewarded(placement)->Promise<bool>, interstitial()->Promise}, window.HTPay {buy(id)->Promise<bool>}.
@@ -6752,7 +6828,7 @@ MON.share=function(){
   else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{toast('ТЕКСТ СКОПИРОВАН');done();},()=>toast(text));}catch(e){toast(text);}}
 };
 
-/* ——— расходники на забег (v3.39): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
+/* ——— расходники на забег (v3.40): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
 MON.CONS=[
   {k:'shield',n:'ЩИТ СТАРТА',d:'Щит с первой секунды',c:120,ic:'⬡'},
   {k:'magnet',n:'МАГНИТ СТАРТА',d:'Притягивает орбы в начале',c:100,ic:'◎'},
@@ -6788,7 +6864,7 @@ MON.applyCons=function(){
   buildHull();updateBonusRow();
 };
 
-/* ——— комплектующие корабля (v3.39): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
+/* ——— комплектующие корабля (v3.40): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
 MON.SLOTS=[{k:'engine',n:'ДВИГАТЕЛЬ',ic:'🔥',u:'форсаж расходуется медленнее',f:v=>'−'+Math.round(v*100)+'%'},
  {k:'core',n:'ЯДРО',ic:'◉',u:'бонусы длятся дольше',f:v=>'+'+Math.round(v*100)+'%'},
  {k:'wings',n:'КРЫЛЬЯ',ic:'⟁',u:'рывок перезаряжается быстрее',f:v=>'−'+v.toFixed(1)+' с'},
@@ -6827,7 +6903,7 @@ MON.renderParts=function(){
     credits-=R.cost;LS.set('hl3_credits',credits);S.parts[id]=1;S.eq[id.split(':')[0]]=id;MON.save();SFX.pickup&&SFX.pickup();toast('УСТАНОВЛЕНО: '+pName(id));MON.renderParts();updateMenuChips();});
 };
 
-/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.39); следы двигателя не трогаем ——— */
+/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.40); следы двигателя не трогаем ——— */
 MON.LIV=[{n:'АРКТИКА',h:0x6a8fb8,p:0x2d4560,c:250},{n:'ЛАВА',h:0x7a1d12,p:0x3a0a06,c:250},{n:'ЛЕС',h:0x1f5a3a,p:0x0e2c1c,c:250},
  {n:'ПЕСОК',h:0x9a7a45,p:0x4d3a1c,c:250},{n:'ГРАФИТ',h:0x2a2d33,p:0x111317,c:250},{n:'РОЗА',h:0x8a3a6a,p:0x44183a,c:250},
  {n:'ХРОМ',h:0xc9d2de,p:0x6c7886,pay:'99 ₽'},{n:'ГОЛОГРАММА',h:0x3a1a8e,p:0x1ac8e0,pay:'99 ₽'}];
@@ -6861,7 +6937,7 @@ MON.bindTune=function(el){
   });
 };
 
-/* ——— ранг пилота (v3.39): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
+/* ——— ранг пилота (v3.40): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
 MON.rankOf=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/50))+1;
 MON.xpFor=r=>50*(r-1)*(r-1);
 MON.need={0:1,1:3,2:6}; /* ранг для покупки детали обычной / редкой / эпической напрямую */
