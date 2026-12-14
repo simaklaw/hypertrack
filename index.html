@@ -1,4 +1,4 @@
-<!--HT338:HEADER · HYPERTRACK v3.38 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT339:HEADER · HYPERTRACK v3.39 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.38</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.39</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -649,6 +649,7 @@ body[data-tab="hangar"] #hgView{display:block}
 .slotC .sIc{font-size:20px}.slotC b{font:700 11px var(--mono)}.slotC span{font:700 11px var(--mono)}.slotC small{font:10px var(--mono);color:var(--dim)}
 .swGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sw{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 3px;background:rgba(12,6,30,.55);border:1px solid rgba(139,92,246,.22);color:var(--text);cursor:pointer;font:inherit}
 .sw i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.sw b{font:700 9.5px var(--mono)}.sw small{font:9px var(--mono);color:var(--dim)}.sw.on{border-color:var(--cyan);box-shadow:0 0 10px rgba(34,224,255,.3)}
+.rankLine{font:700 11.5px var(--mono);color:var(--cyan);width:100%;text-align:center;margin-bottom:4px}
 </style>
 
 </head>
@@ -700,13 +701,14 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.38</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.39</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
       <div class="chip" id="bestChip">РЕКОРД: 0</div>
       <div class="chip cyan" id="creditChip">⚡ 0</div>
       <div class="chip violet" id="achChip">★ 0/13</div>
+      <div class="chip" id="rankChip">РАНГ 1</div>
     </div>
   </div>
   <nav class="mtabs" id="mTabs">
@@ -6656,11 +6658,11 @@ function updateMenuChips(){
   $('creditChip').textContent='⚡ '+fmt(credits);if($('hangBal'))$('hangBal').textContent=fmt(credits);
   const n=ACHS.filter(a=>achs[a.id]).length;
   $('achChip').textContent='★ '+n+'/'+ACHS.length;buildAchList();
-  try{MON.renderCons();}catch(e){}
+  try{MON.renderCons();MON.rankChip();}catch(e){}
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
 
-/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.38) ═══════════════
+/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.39) ═══════════════
    Правила (см. MONETIZATION.md в репозитории): игрок всегда выбирает сам; реклама только за награду; без фальшивых таймеров;
    принудительная (interstitial) реклама ВЫКЛЮЧЕНА, пока не подключён настоящий провайдер.
    Провайдеры: window.HTAds {rewarded(placement)->Promise<bool>, interstitial()->Promise}, window.HTPay {buy(id)->Promise<bool>}.
@@ -6673,7 +6675,7 @@ const MON={
     dailyE:[120,200,300,500,800],dailyAdFrom:3,streak7:1500,shareE:500,
     inter:{minRuns:3,minSec:120,skipFirst:3}
   },
-  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,parts:{},eq:{},tOwn:{},liv:-1,glw:-1,pBoxT:0,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
+  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,xp:0,parts:{},eq:{},tOwn:{},liv:-1,glw:-1,pBoxT:0,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
   save(){LS.set('hl3_mon',MON.s);},
   live(){return !!(window.HTAds||window.HTPay);},
   revived:false
@@ -6736,7 +6738,8 @@ MON.over=function(earn,isRec){
   const dbl=Math.max(0,earn);let h='';
   if(dbl>0)h+='<button class="ghostbtn" id="monX2">×2 ЭНЕРГИИ (+'+fmt(dbl)+' ⚡) · РОЛИК</button>';
   h+='<button class="ghostbtn" id="monShare">ПОДЕЛИТЬСЯ РЕКОРДОМ'+(S.shared?'':' · +'+CF.shareE+' ⚡')+'</button>';
-  b.innerHTML=h;
+  b.innerHTML='<div class="rankLine" id="rankLine"></div>'+h;
+  try{const g=MON.gainXp();$('rankLine').textContent=g.txt;if(g.up){SFX.record&&SFX.record();}}catch(e){}
   const x=$('monX2');if(x)x.onclick=()=>{x.disabled=true;MON.rewarded('x2','×2 энергии за забег').then(ok=>{if(ok){addE(dbl);x.textContent='✓ +'+fmt(dbl)+' ⚡';SFX.pickup&&SFX.pickup();}else x.disabled=false;});};
   $('monShare').onclick=()=>MON.share();
   MON.afterRun();
@@ -6749,7 +6752,7 @@ MON.share=function(){
   else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{toast('ТЕКСТ СКОПИРОВАН');done();},()=>toast(text));}catch(e){toast(text);}}
 };
 
-/* ——— расходники на забег (v3.38): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
+/* ——— расходники на забег (v3.39): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
 MON.CONS=[
   {k:'shield',n:'ЩИТ СТАРТА',d:'Щит с первой секунды',c:120,ic:'⬡'},
   {k:'magnet',n:'МАГНИТ СТАРТА',d:'Притягивает орбы в начале',c:100,ic:'◎'},
@@ -6785,7 +6788,7 @@ MON.applyCons=function(){
   buildHull();updateBonusRow();
 };
 
-/* ——— комплектующие корабля (v3.38): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
+/* ——— комплектующие корабля (v3.39): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
 MON.SLOTS=[{k:'engine',n:'ДВИГАТЕЛЬ',ic:'🔥',u:'форсаж расходуется медленнее',f:v=>'−'+Math.round(v*100)+'%'},
  {k:'core',n:'ЯДРО',ic:'◉',u:'бонусы длятся дольше',f:v=>'+'+Math.round(v*100)+'%'},
  {k:'wings',n:'КРЫЛЬЯ',ic:'⟁',u:'рывок перезаряжается быстрее',f:v=>'−'+v.toFixed(1)+' с'},
@@ -6813,7 +6816,7 @@ MON.renderParts=function(){
   MON.SLOTS.forEach(sl=>{h+='<div class="segLbl">'+sl.n+' · '+sl.u+'</div>';
     MON.PART[sl.k].forEach((pt,ri)=>{const id=sl.k+':'+ri,own=!!S.parts[id],eq=S.eq[sl.k]===id,R=MON.RAR[ri];
       h+='<div class="cons'+(eq?' on':'')+'"><div class="cTx"><b style="color:'+R.c+'">'+pt[0]+'</b><span>'+R.n+' · '+sl.f(pt[1])+'</span></div><div class="cAct">'+
-        (own?'<button class="cTog" data-eq="'+id+'">'+(eq?'✓ УСТАНОВЛЕНО':'УСТАНОВИТЬ')+'</button>':'<button class="cBuy" data-pb="'+id+'">КУПИТЬ · '+fmt(R.cost)+' ⚡</button>')+'</div></div>';});});
+        (own?'<button class="cTog" data-eq="'+id+'">'+(eq?'✓ УСТАНОВЛЕНО':'УСТАНОВИТЬ')+'</button>':(MON.rankOf(S.xp)<MON.need[ri]?'<button class="cBuy" disabled>РАНГ '+MON.need[ri]+'</button>':'<button class="cBuy" data-pb="'+id+'">КУПИТЬ · '+fmt(R.cost)+' ⚡</button>'))+'</div></div>';});});
   el.innerHTML=h;MON.bindTune(el);
   const show=r=>{if(r.dup)toast('ПОВТОР: ПРОДАНО +'+r.e+' ⚡');else toast('НОВАЯ ДЕТАЛЬ: '+pName(r.id));SFX.pickup&&SFX.pickup();MON.renderParts();updateMenuChips();};
   $('pbBuy').onclick=()=>{if(credits<450){SFX.deny();toast('НЕ ХВАТАЕТ ЭНЕРГИИ: НУЖНО 450⚡');return;}credits-=450;LS.set('hl3_credits',credits);show(MON.giveRoll());};
@@ -6824,7 +6827,7 @@ MON.renderParts=function(){
     credits-=R.cost;LS.set('hl3_credits',credits);S.parts[id]=1;S.eq[id.split(':')[0]]=id;MON.save();SFX.pickup&&SFX.pickup();toast('УСТАНОВЛЕНО: '+pName(id));MON.renderParts();updateMenuChips();});
 };
 
-/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.38); следы двигателя не трогаем ——— */
+/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.39); следы двигателя не трогаем ——— */
 MON.LIV=[{n:'АРКТИКА',h:0x6a8fb8,p:0x2d4560,c:250},{n:'ЛАВА',h:0x7a1d12,p:0x3a0a06,c:250},{n:'ЛЕС',h:0x1f5a3a,p:0x0e2c1c,c:250},
  {n:'ПЕСОК',h:0x9a7a45,p:0x4d3a1c,c:250},{n:'ГРАФИТ',h:0x2a2d33,p:0x111317,c:250},{n:'РОЗА',h:0x8a3a6a,p:0x44183a,c:250},
  {n:'ХРОМ',h:0xc9d2de,p:0x6c7886,pay:'99 ₽'},{n:'ГОЛОГРАММА',h:0x3a1a8e,p:0x1ac8e0,pay:'99 ₽'}];
@@ -6857,6 +6860,18 @@ MON.bindTune=function(el){
     credits-=o.c;LS.set('hl3_credits',credits);S.tOwn[id]=1;updateMenuChips();put();
   });
 };
+
+/* ——— ранг пилота (v3.39): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
+MON.rankOf=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/50))+1;
+MON.xpFor=r=>50*(r-1)*(r-1);
+MON.need={0:1,1:3,2:6}; /* ранг для покупки детали обычной / редкой / эпической напрямую */
+MON.gainXp=function(){
+  const xp=Math.round(G.dist/10+G.score/250+G.missionsDone*20+10),r0=MON.rankOf(S.xp);
+  S.xp+=xp;const r1=MON.rankOf(S.xp);let txt='+'+xp+' ОПЫТА';
+  for(let r=r0+1;r<=r1;r++){const e=100*r;addE(e);txt+=' · РАНГ '+r+' (+'+e+' ⚡)';if(r%3===0){const g=MON.giveRoll();txt+=' · деталь: '+(g.dup?'повтор (+'+g.e+' ⚡)':pName(g.id));}}
+  MON.save();return {txt:txt,up:r1>r0};
+};
+MON.rankChip=function(){const c=$('rankChip');if(!c)return;const r=MON.rankOf(S.xp),a=MON.xpFor(r),b=MON.xpFor(r+1);c.textContent='РАНГ '+r+' · '+(S.xp-a)+'/'+(b-a);};
 /* ——— нехватка энергии: одно мягкое предложение за сессию ——— */
 let lowShown=false;
 MON.low=function(){if(lowShown||G.mode!=='menu')return;lowShown=true;setTimeout(()=>toast('НЕ ХВАТАЕТ? ЗАГЛЯНИ В МАГАЗИН — ЕСТЬ БЕСПЛАТНЫЕ НАГРАДЫ'),1700);};

@@ -34,5 +34,5 @@ const ov=await p.evaluate(()=>({mode:window.__T.G.mode,x2:!!document.getElementB
 console.log(JSON.stringify(ov));await p.screenshot({path:S+'.tmp_mon.png'});
 const c3=await p.evaluate(()=>window.__T.credits);
 await p.click('#monX2');await p.waitForTimeout(4500);
-console.log('x2 credits',c3,await p.evaluate(()=>window.__T.credits));
-console.log(errs.join('|')||'NO ERRORS');if(errs.length){process.exitCode=1;}else console.log('OK: монетизация');await b.close();})();
+console.log('rank',await p.evaluate(()=>(document.getElementById('rankLine')||{}).textContent),await p.evaluate(()=>window.__T.MON.s.xp));console.log('x2 credits',c3,await p.evaluate(()=>window.__T.credits));
+console.log(errs.join('|')||'NO ERRORS');const xpok=await p.evaluate(()=>window.__T.MON.s.xp>0);if(errs.length||!xpok){process.exitCode=1;}else console.log('OK: монетизация');await b.close();})();

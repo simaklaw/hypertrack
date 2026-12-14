@@ -8,7 +8,7 @@ const p=await b.newPage({viewport:{width:390,height:780},hasTouch:true});const e
 p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL/.test(m.text()))errs.push('CON '+m.text())});
 await p.route(/three(\.min)?\.js|three@|r128/,r=>r.fulfill({path:require('path').resolve('node_modules/three/build/three.min.js'),contentType:'application/javascript'}));
 await p.goto('file://'+S+'.tmp_parts.html');await p.waitForTimeout(6000);
-await p.evaluate(()=>window.__T.setCr(9000));
+await p.evaluate(()=>{window.__T.setCr(9000);window.__T.MON.s.xp=100000;});
 await p.click('#mTabs button[data-t=parts]');await p.waitForTimeout(500);
 await p.click('[data-pb="engine:2"]');await p.click('[data-pb="plating:1"]');await p.click('#pbBuy');await p.waitForTimeout(400);
 await p.click('[data-tk=liv][data-ti="1"]');await p.click('[data-tk=glw][data-ti="3"]');await p.waitForTimeout(1500);await p.screenshot({path:S+'.tmp_parts.png',fullPage:false});
