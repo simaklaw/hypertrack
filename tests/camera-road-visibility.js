@@ -22,10 +22,10 @@ const res=await p.evaluate(async()=>{
    T.RC.on=false;T.RC.reset();
    const r=window.__rcRole?0:0;
    const sh=id;const rl=['dive_down','flip_drop','ground_rocket','front_push_in'].includes(id)?'open':'turn';
-   T.RC.start(rl,{dir:sd},id);
+   T.G.invuln=999;T.G.hull=99;T.G.mode==='run'||0;T.RC.start(rl,{dir:sd},id);
    let n=0,bad=0,badRun=0,maxRun=0,maxAz=0;const t0=performance.now();
    while(T.RC.on&&performance.now()-t0<9000){
-     await new Promise(r=>requestAnimationFrame(r));n++;
+     await new Promise(r=>requestAnimationFrame(r));n++;T.G.invuln=999;
      if(vis()===0){bad++;badRun++;maxRun=Math.max(maxRun,badRun);}else badRun=0;
      maxAz=Math.max(maxAz,Math.abs(T.RC.out[0]));
    }
@@ -35,6 +35,6 @@ const res=await p.evaluate(async()=>{
  return out;});
 for(const k in res)console.log(k.padEnd(18),JSON.stringify(res[k]));
 console.log(errs.join('|')||'NO ERRORS');
-const fail=Object.entries(res).filter(([k,v])=>v.noRoad>0||v.frames<10&&false);
+const fail=Object.entries(res).filter(([k,v])=>v.noRoad>0||(v.frames<20&&!/dive|flip|ground|front/.test(k)));
 if(fail.length||errs.length){console.log('FAIL: дорога пропадает из кадра в шотах:',fail.map(f=>f[0]).join(', '));process.exitCode=1;}else console.log('OK: дорога видна во всех шотах');
 await b.close();})();

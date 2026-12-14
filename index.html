@@ -1,4 +1,4 @@
-<!--HT330:HEADER · HYPERTRACK v3.30 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT331:HEADER · HYPERTRACK v3.31 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.30</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.31</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -672,7 +672,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.30</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.31</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -1324,6 +1324,7 @@ const _rp=[0,0,0],_RG=[0,0,0,0,0],_RV=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,
 const RC_DEG=Math.PI/180;
 /* ИНВАРИАНТ КАМЕРЫ (см. CAMERA.md): |az| шота ограничен, чтобы дорога впереди всегда оставалась в кадре */
 const RC_AZMAX={turn:48,open:48};
+const RC_ROLLMAX=14; /* крен камеры в шотах ≤14°: никаких «дрифтовых» наклонов горизонта */
 const rcFov=lens=>clamp(2*Math.atan(18/lens)/RC_DEG,40,92);
 const rcR=d=>4.4+3.2*d;
 RC.reset=function(){RC.on=false;RC.ab=false;RC.fade=1;RC.dRoll=0;RC.azV=0;RC.azOn=false;RC.snapped=false;RC.pm='';RC.g=0;RC.s=-1;RC.tkS=0;RC.q.ph=0;RC.q.ts=1;};
@@ -1345,7 +1346,7 @@ RC.start=function(role,tn,forceId){
   const sd=tn?(tn.dir>=0?1:-1):(Math.random()<.5?1:-1);
   RC.id=id;RC.role=role;RC.sh=sh;RC.sd=sd;RC.fade=1;RC.ab=false;RC.snapped=false;RC.t=0;RC.g=0;RC.s=-1;RC.azOn=false;RC.azV=0;RC.tkS=0;
   const azK=role==='turn'?.78:1,rlK=role==='turn'?.8:1; /* повороты: углы мягче, заброс не «выбивает» взгляд */
-  RC.keys=sh.p.map(q=>[sd*clamp(q[0]*sh.az*azK,-RC_AZMAX[role],RC_AZMAX[role]),Math.max(3.5,q[1]),rcR(q[2]),sd*q[3]*sh.roll*rlK,rcFov(q[4])]);
+  RC.keys=sh.p.map(q=>[sd*clamp(q[0]*sh.az*azK,-RC_AZMAX[role],RC_AZMAX[role]),Math.max(3.5,q[1]),rcR(q[2]),sd*clamp(q[3]*sh.roll*rlK,-RC_ROLLMAX,RC_ROLLMAX),rcFov(q[4])]);
   const turn=role==='turn';
   RC.tIn=turn?.5:.22;RC.tOut=turn?.55:.40;RC.gi=turn?.22:.16;RC.gj=turn?.78:.80;
   /* рампа: ds/dt = rate·v(s), v(s)=floor+(1−floor)·|2s−1|^sharp; rate подбирается так, чтобы шот шёл ровно sec секунд */
@@ -1355,7 +1356,7 @@ RC.start=function(role,tn,forceId){
   for(let i=0;s<1&&i<6000;i++){tab.push(s);s+=rate*v(s)*h;}
   tab.push(1);RC.tab=tab;RC.tSh=(tab.length-1)*h;
   RC.Ttot=RC.tIn+RC.tSh+RC.tOut;
-  RC.tsMin=clamp(.2+fl*.8,.24,.52);
+  RC.tsMin=clamp(.62+fl*.4,.64,.8); /* слоумо в поворотах лёгкое: скорость не «проваливается» */
   RC.on=true;
   return true;
 };
@@ -1512,10 +1513,10 @@ HL.update=function(dt){
   HX.sig=clamp(HX.sig,-.95,.95);
   const sg=HX.sig;
   HX.ab=clamp(Math.abs(sg)/.5,0,1.2);
-  HX.shipYaw=.62*sg;                      /* нос смотрит в сторону поворота (дрифт), а не наружу */
+  HX.shipYaw=.16*sg;                      /* нос смотрит в сторону поворота (дрифт), а не наружу */
   HX.shipX=clamp(sg*1.8,-1.25,1.25);
   HX.shipPitch=-.13*Math.min(1,Math.abs(sg)/.5);
-  HX.shipRoll=.42*sg;                      /* крен внутрь виража */
+  HX.shipRoll=.26*sg;                      /* крен внутрь виража */
   HX.roll=-.28*sg;
   /* замедление времени: у кино-кадра — по кривой рампы, иначе резко вниз и плавно обратно */
   if(!run)HX.ts=1;
@@ -2412,10 +2413,10 @@ function autoQuality(dt){
 
 /* ═══════════════ GAME DATA ═══════════════ */
 const DIFFS={
-  zen:{label:'ДЗЕН',base:16,max:32,r0:1.25,r1:.85,hull:99,desc:'Без гибели. Тренировка и созерцание.',zen:true},
-  calm:{label:'СПОКОЙНЫЙ',base:19,max:42,r0:1.08,r1:.68,hull:3,desc:'3 корпуса, мягкий разгон, редкие ловушки.'},
-  norm:{label:'СТАНДАРТ',base:24,max:59,r0:.94,r1:.54,hull:2,desc:'2 корпуса. Классический баланс.'},
-  wild:{label:'БЕЗУМНЫЙ',base:31,max:78,r0:.82,r1:.44,hull:1,desc:'1 корпус. Максимальная плотность. Реакция на пределе.'}
+  zen:{label:'ДЗЕН',base:18,max:36,r0:1.25,r1:.85,hull:99,desc:'Без гибели. Тренировка и созерцание.',zen:true},
+  calm:{label:'СПОКОЙНЫЙ',base:22,max:47,r0:1.08,r1:.68,hull:3,desc:'3 корпуса, мягкий разгон, редкие ловушки.'},
+  norm:{label:'СТАНДАРТ',base:28,max:66,r0:.94,r1:.54,hull:2,desc:'2 корпуса. Классический баланс.'},
+  wild:{label:'БЕЗУМНЫЙ',base:35,max:86,r0:.82,r1:.44,hull:1,desc:'1 корпус. Максимальная плотность. Реакция на пределе.'}
 };
 const SKINS=[
   {name:'ОРБИТА',cost:0,accent:0x22e0ff,trail:0xff2d95,hull:0x2a1a5e,paint:0x1b1240},
@@ -5480,7 +5481,7 @@ function collisions(){
     o.g.children[1].rotation.y-=.09;
     p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+(o.mOff||0); /*HT328:B8*/
     const dx=p.x-sx,dy=p.y-sy,dz=p.z,d2=dx*dx+dy*dy+dz*dz;
-    if(d2<magR*magR&&d2>1){const k=G.magnet>0?.24:.13;p.x-=dx*k;p.z-=dz*k*.8;o.mOff=Math.max(.3-o.baseY,Math.min(1.2,(o.mOff||0)-dy*k));p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+o.mOff;} /*HT328:MAG*/
+    if(d2<magR&&d2>1){const k=G.magnet>0?.24:.13;p.x-=dx*k;p.z-=dz*k*.8;o.mOff=Math.max(.3-o.baseY,Math.min(1.2,(o.mOff||0)-dy*k));p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+o.mOff;} /*HT328:MAG*/
     if(Math.abs(p.z)<1.6&&Math.abs(p.x-sx)<1.25&&Math.abs(p.y-sy)<1.45){
       o.active=false;o.g.visible=false;G.orbsGot++;addCoins(1);
       const b=26*G.mult*(G.boosting?2:1);addScore(b);addHeat(1);gainBoost(5);
@@ -5494,7 +5495,7 @@ function collisions(){
     p.core.rotation.x+=.03;
     const q=p.g.position;q.y=1.15+Math.sin(G.t*2.4)*.14+(p.mOff||0); /*HT328:B8*/
     const dx=q.x-sx,dy=q.y-sy,d2=dx*dx+dy*dy+q.z*q.z;
-    if(G.magnet>0&&d2<32400&&d2>1){q.x-=dx*.16;p.mOff=Math.max(-.85,Math.min(1.2,(p.mOff||0)-dy*.16));q.y=1.15+Math.sin(G.t*2.4)*.14+p.mOff;} /*HT328:MAG*/
+    if(G.magnet>0&&d2<180&&d2>1){q.x-=dx*.16;p.mOff=Math.max(-.85,Math.min(1.2,(p.mOff||0)-dy*.16));q.y=1.15+Math.sin(G.t*2.4)*.14+p.mOff;} /*HT328:MAG*/
     if(Math.abs(q.z)<1.8&&Math.abs(q.x-sx)<1.5&&Math.abs(q.y-sy)<1.7){
       p.active=false;p.g.visible=false;
       burst(q.x,q.y,q.z,30,[world.PK[p.kind].c,0xffffff],8,.85,2.7,3);
