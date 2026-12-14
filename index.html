@@ -1,4 +1,4 @@
-<!--HT332:HEADER · HYPERTRACK v3.32 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT333:HEADER · HYPERTRACK v3.33 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.32</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.33</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -672,7 +672,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.32</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.33</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -5477,7 +5477,7 @@ function collisions(){
       }
     }
   }
-  const magR=(G.boosting?52:30)+(G.magnet>0?150:0);
+  const magR=G.magnet>0?180:(G.boosting?22:7); /* без бонуса «Магнит» орбы почти не притягиваются (радиус ~2.6 м) */
   for(const o of orbs){
     if(!o.active)continue;
     const p=o.g.position;
@@ -5647,7 +5647,10 @@ function frame(now){
       case 'run':
         /* хитстоп: симуляция замирает на 60–70 мс; bullet-time: замедление при near-miss */
         if(G.hitstop>0){G.hitstop-=dt;}
-        else runSim(dt*Math.min(G.bt>0?.45:1,HX.ts));
+        else{ /* скорость игры не зависит от FPS: долгий кадр режем на подшаги ≤.034 (раньше при <29 FPS игра шла в замедлении) */
+          const tot=Math.min(.1,raw)*Math.min(G.bt>0?.45:1,HX.ts),n=Math.max(1,Math.ceil(tot/.034));
+          for(let i=0;i<n&&G.mode==='run';i++)runSim(tot/n);
+        }
         G.bt=Math.max(0,G.bt-dt);
         engineSet(true);break;
       case 'dying':
