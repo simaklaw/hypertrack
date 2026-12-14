@@ -1,4 +1,4 @@
-<!--HT335:HEADER · HYPERTRACK v3.35 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT336:HEADER · HYPERTRACK v3.36 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.35</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.36</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -637,6 +637,13 @@ body[data-tab="hangar"] #hgView{display:block}
 .msDay{font:inherit;color:var(--text);background:rgba(12,6,30,.7);border:1px solid rgba(139,92,246,.25);padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:center}
 .msDay b{font:700 12px var(--mono);color:var(--cyan)}.msDay small{font:9px var(--mono);color:var(--dim)}
 .msDay.next{border-color:var(--cyan);box-shadow:0 0 12px rgba(34,224,255,.35)}.msDay.got{opacity:.5}.msDay:disabled{cursor:default}
+
+.cons{display:flex;align-items:center;gap:9px;padding:8px 10px;margin-bottom:6px;background:rgba(12,6,30,.55);border:1px solid rgba(139,92,246,.2)}
+.cons.on{border-color:var(--cyan);box-shadow:0 0 12px rgba(34,224,255,.25)}
+.cIc{font:700 18px var(--mono);color:var(--cyan);width:30px;text-align:center}.cTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cTx b{font:700 11.5px var(--mono);color:var(--text)}.cTx span{font:10.5px var(--mono);color:var(--dim)}
+.cAct{display:flex;flex-direction:column;gap:4px}.cAct button{font:700 10px var(--mono);padding:5px 8px;cursor:pointer;color:var(--text);background:rgba(12,6,30,.8);border:1px solid rgba(139,92,246,.35)}
+.cAct .cTog:not(:disabled){border-color:var(--cyan);color:var(--cyan)}.cAct .cBuy{color:var(--gold)}.cAct button:disabled{opacity:.4;cursor:default}
 </style>
 
 </head>
@@ -688,7 +695,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.35</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.36</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -715,6 +722,8 @@ body[data-tab="hangar"] #hgView{display:block}
         <button data-d="wild"><b>БЕЗУМНЫЙ</b><small>♥ · предел реакции</small></button>
       </div>
       <div id="diffDesc"></div>
+      <div class="segLbl">Расходники на забег</div>
+      <div id="monCons"></div>
       <div id="dailyBox">
         <div class="dt">ВЫЗОВ ДНЯ</div>
         <div class="dd"><span id="dailyTxt">—</span><span id="dailyProg">0/0</span></div>
@@ -4875,6 +4884,7 @@ function resetRun(){
   setTheme(0,true);buildHull();refreshHUD(true);updateMissionChip();updateBonusRow();
 }
 function startRun(){ensureAudio();engineOn();setMode('count');resetRun(); /*HT328:B6*/
+  try{MON.applyCons();}catch(e){}
   $('cdNum').textContent='3';$('cdNum').classList.remove('tick');void $('cdNum').offsetWidth;$('cdNum').classList.add('tick');}
 function doPause(){if(G.mode!=='run'&&G.mode!=='count')return;bankCoins();setMode('pause');
   $('pauseScore').innerHTML='ТЕКУЩИЙ СЧЁТ<b>'+fmt(G.score)+'</b>';}
@@ -6637,10 +6647,11 @@ function updateMenuChips(){
   $('creditChip').textContent='⚡ '+fmt(credits);if($('hangBal'))$('hangBal').textContent=fmt(credits);
   const n=ACHS.filter(a=>achs[a.id]).length;
   $('achChip').textContent='★ '+n+'/'+ACHS.length;buildAchList();
+  try{MON.renderCons();}catch(e){}
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
 
-/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.35) ═══════════════
+/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.36) ═══════════════
    Правила (см. MONETIZATION.md в репозитории): игрок всегда выбирает сам; реклама только за награду; без фальшивых таймеров;
    принудительная (interstitial) реклама ВЫКЛЮЧЕНА, пока не подключён настоящий провайдер.
    Провайдеры: window.HTAds {rewarded(placement)->Promise<bool>, interstitial()->Promise}, window.HTPay {buy(id)->Promise<bool>}.
@@ -6653,7 +6664,7 @@ const MON={
     dailyE:[120,200,300,500,800],dailyAdFrom:3,streak7:1500,shareE:500,
     inter:{minRuns:3,minSec:120,skipFirst:3}
   },
-  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false},LS.get('hl3_mon',{})),
+  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
   save(){LS.set('hl3_mon',MON.s);},
   live(){return !!(window.HTAds||window.HTPay);},
   revived:false
@@ -6727,6 +6738,42 @@ MON.share=function(){
   const done=()=>{if(!S.shared){S.shared=true;MON.save();addE(CF.shareE);toast('+'+CF.shareE+' ⚡ ЗА ПЕРВЫЙ ШЕРИНГ');const s=$('monShare');if(s)s.textContent='ПОДЕЛИТЬСЯ РЕКОРДОМ';}};
   if(navigator.share){navigator.share({title:'ГИПЕРТРАССА',text:text,url:url}).then(done,()=>{});}
   else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{toast('ТЕКСТ СКОПИРОВАН');done();},()=>toast(text));}catch(e){toast(text);}}
+};
+
+/* ——— расходники на забег (v3.36): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
+MON.CONS=[
+  {k:'shield',n:'ЩИТ СТАРТА',d:'Щит с первой секунды',c:120,ic:'⬡'},
+  {k:'magnet',n:'МАГНИТ СТАРТА',d:'Притягивает орбы в начале',c:100,ic:'◎'},
+  {k:'x2',n:'×2 ОЧКИ',d:'Двойные очки на старте',c:100,ic:'×2'},
+  {k:'hull',n:'ЗАПАСНОЙ КОРПУС',d:'+1 корпус на весь забег',c:220,ic:'♥'},
+  {k:'boost',n:'ЗАРЯД ФОРСАЖА',d:'Форсаж готов сразу',c:90,ic:'⚡'}
+];
+const CAD_MAX=2; /* роликов на каждый расходник в сутки */
+function cAdLeft(k){if(S.cAd.d!==dayKey()){S.cAd={d:dayKey(),n:{}};}return CAD_MAX-(S.cAd.n[k]||0);}
+MON.renderCons=function(){
+  const el=$('monCons');if(!el)return;
+  el.innerHTML=MON.CONS.map(c=>{const have=S.inv[c.k]||0,on=!!S.sel[c.k]&&have>0,al=cAdLeft(c.k);
+    return '<div class="cons'+(on?' on':'')+'"><div class="cIc">'+c.ic+'</div><div class="cTx"><b>'+c.n+'</b><span>'+c.d+'</span></div>'+
+      '<div class="cAct"><button class="cTog" data-t="'+c.k+'" '+(have?'':'disabled')+'>'+(have?(on?'✓ ВЗЯТ ':'ВЗЯТЬ ')+'×'+have:'НЕТ')+'</button>'+
+      '<button class="cBuy" data-b="'+c.k+'">+1 · '+c.c+' ⚡</button>'+
+      '<button class="cAd" data-a="'+c.k+'" '+(al>0?'':'disabled')+'>+1 · РОЛИК ('+Math.max(0,al)+')</button></div></div>';}).join('');
+  el.querySelectorAll('.cTog').forEach(b=>b.onclick=()=>{const k=b.dataset.t;S.sel[k]=!S.sel[k];MON.save();SFX.click();MON.renderCons();});
+  el.querySelectorAll('.cBuy').forEach(b=>b.onclick=()=>{const c=MON.CONS.find(x=>x.k===b.dataset.b);
+    if(credits<c.c){SFX.deny();toast('НЕ ХВАТАЕТ ЭНЕРГИИ: НУЖНО '+c.c+'⚡');return;}
+    credits-=c.c;LS.set('hl3_credits',credits);S.inv[c.k]=(S.inv[c.k]||0)+1;S.sel[c.k]=true;MON.save();SFX.pickup&&SFX.pickup();updateMenuChips();});
+  el.querySelectorAll('.cAd').forEach(b=>b.onclick=()=>{const k=b.dataset.a;if(cAdLeft(k)<=0)return;b.disabled=true;
+    MON.rewarded('cons_'+k,'Расходник за просмотр').then(ok=>{if(ok){S.cAd.n[k]=(S.cAd.n[k]||0)+1;S.inv[k]=(S.inv[k]||0)+1;S.sel[k]=true;MON.save();SFX.pickup&&SFX.pickup();}MON.renderCons();});});
+};
+MON.applyCons=function(){
+  const used=[];
+  MON.CONS.forEach(c=>{if(S.sel[c.k]&&(S.inv[c.k]||0)>0){S.inv[c.k]--;if(!S.inv[c.k])S.sel[c.k]=false;used.push(c.k);}});
+  if(!used.length)return;MON.save();
+  if(used.includes('shield')){G.shield=true;}
+  if(used.includes('magnet')){G.magnet=7+1.5*upg.magnet;}
+  if(used.includes('x2')){G.x2=9+1.5*upg.power;}
+  if(used.includes('hull')){G.maxHull++;G.hull++;}
+  if(used.includes('boost')){G.boost=100;}
+  buildHull();updateBonusRow();
 };
 /* ——— нехватка энергии: одно мягкое предложение за сессию ——— */
 let lowShown=false;
