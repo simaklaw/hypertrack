@@ -1,4 +1,4 @@
-<!--HT334:HEADER · HYPERTRACK v3.34 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT335:HEADER · HYPERTRACK v3.35 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.34</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.35</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -621,6 +621,22 @@ body[data-tab="hangar"] #hgView{display:block}
 #missionChip{max-width:100%}
 #subline{white-space:nowrap}
 #sectorChip{max-width:100%;font-size:10px;letter-spacing:.1em;text-align:center;line-height:1.25}
+
+/* ── монетизация ── */
+.monDot{display:none;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:5px;vertical-align:middle}
+.monov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(4,2,14,.86);padding:16px}
+.monbox{width:min(420px,92vw);text-align:center;padding:22px 18px;border:1px solid rgba(139,92,246,.45);background:rgba(12,6,30,.95);display:flex;flex-direction:column;gap:12px;align-items:center}
+.monk{font:700 11px var(--mono);letter-spacing:.2em;color:var(--dim)}.monbig{font:400 34px var(--disp);color:var(--cyan)}.monsm{font:12px var(--mono);color:var(--text);opacity:.85}
+#monOver{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.msTest{font:700 10.5px var(--mono);color:var(--amber);text-align:center;margin-bottom:6px}
+.msCard{background:rgba(12,6,30,.55);border:1px solid rgba(139,92,246,.2);padding:12px;margin-bottom:9px;display:flex;flex-direction:column;gap:8px}
+.msCard.hot{border-color:var(--gold);background:linear-gradient(90deg,rgba(70,50,10,.4),rgba(12,6,30,.55))}
+.msT{font:700 12.5px var(--mono);color:var(--gold)}.msD{font:11.5px var(--mono);color:var(--text);opacity:.85}.msOk{font:700 12px var(--mono);color:var(--green)}
+.msBtn{align-self:stretch;padding:10px 0!important;font-size:14px!important;min-height:0}.msBtn:disabled{filter:grayscale(.65) brightness(.65)}
+.msDays{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.msDay{font:inherit;color:var(--text);background:rgba(12,6,30,.7);border:1px solid rgba(139,92,246,.25);padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:center}
+.msDay b{font:700 12px var(--mono);color:var(--cyan)}.msDay small{font:9px var(--mono);color:var(--dim)}
+.msDay.next{border-color:var(--cyan);box-shadow:0 0 12px rgba(34,224,255,.35)}.msDay.got{opacity:.5}.msDay:disabled{cursor:default}
 </style>
 
 </head>
@@ -672,7 +688,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.34</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.35</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -684,6 +700,7 @@ body[data-tab="hangar"] #hgView{display:block}
   <nav class="mtabs" id="mTabs">
     <button data-t="fly" class="act">ПОЛЁТ</button>
     <button data-t="hangar">АНГАР</button>
+    <button data-t="shop">МАГАЗИН<i id="monDot" class="monDot"></i></button>
     <button data-t="ach">НАГРАДЫ</button>
     <button data-t="set">НАСТРОЙКИ</button>
   </nav>
@@ -723,6 +740,7 @@ body[data-tab="hangar"] #hgView{display:block}
         <div id="tuneRow"></div>
       </div>
     </section>
+    <section class="mtab" data-t="shop"><div id="monShop"></div></section>
     <section class="mtab" data-t="ach">
       <div class="segLbl">Достижения</div>
       <div id="achList"></div>
@@ -779,6 +797,7 @@ body[data-tab="hangar"] #hgView{display:block}
   <div id="stats"></div>
   <div id="missionResult"></div>
   <div id="ovEarn">+0 ⚡ В ХРАНИЛИЩЕ</div>
+  <div id="monOver"></div>
   <div class="btnrow">
     <button class="bigbtn" id="btnAgain">ЕЩЁ РАЗ</button>
     <button class="ghostbtn" id="btnMenuO">В АНГАР</button>
@@ -4921,7 +4940,8 @@ function die(){
   bossHideLasers();
   flash('rgba(255,170,100,.55)',.3);SFX.crash();vib(95);
 }
-function gameOver(){
+function gameOver(){if(MON.canRevive()){MON.offerRevive();return;}gameOverReal();}
+function gameOverReal(){
   const sc=Math.floor(G.score),key=bestKey(),prev=bests[key]||0,isRec=sc>prev;
   if(isRec){bests[key]=sc;LS.set('hl3_bests',bests);if(!dailyRun)TOT.recs++;}
   const earn=Math.floor(sc/140)+G.coins;
@@ -4948,6 +4968,7 @@ function gameOver(){
   $('recordBadge').classList.toggle('on',isRec);
   setMode('over');updateMenuChips();buildSkinRow();buildUpgRow();checkAchs();
   if(isRec){SFX.record();burst(0,2.5,-2,70,[0xffd75e,0xffffff,0xffb020],10,1.5,3,4);}
+  MON.over(earn,isRec);
 }
 
 /* ═══════════════ PATTERNS (все случайности через seeded RNG) ═══════════════ */
@@ -5056,7 +5077,7 @@ function banner(title,sub,cls,dur){
   b.style.setProperty('--bdur',(dur||1.9)+'s');void b.offsetWidth;b.classList.add('show');
 }
 let toastT=null;
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');
+function toast(msg){if(msg.indexOf('НЕ ХВАТАЕТ ЭНЕРГИИ')===0&&typeof MON!=='undefined')MON.low();const t=$('toast');t.textContent=msg;t.classList.add('on');
   clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2300);}
 function flash(color,a){const f=$('flash');f.style.transition='none';f.style.background=color;f.style.opacity=a;
   requestAnimationFrame(()=>{f.style.transition='opacity .55s';f.style.opacity=0;});}
@@ -5729,7 +5750,7 @@ $('btnMuteM').addEventListener('click',()=>{ensureAudio();setMute(!muted);SFX.cl
 function showTab(tn){
   document.querySelectorAll('#mTabs button').forEach(x=>x.classList.toggle('act',x.dataset.t===tn));
   document.querySelectorAll('.mtab').forEach(x=>x.classList.toggle('act',x.dataset.t===tn));
-  document.body.dataset.tab=tn;HG.mode();
+  document.body.dataset.tab=tn;HG.mode();if(tn==='shop'&&MON.render)MON.render();
 }
 document.querySelectorAll('#mTabs button').forEach(b=>b.addEventListener('click',()=>{ensureAudio();SFX.click();showTab(b.dataset.t);}));
 function buildAchList(){
@@ -6618,6 +6639,141 @@ function updateMenuChips(){
   $('achChip').textContent='★ '+n+'/'+ACHS.length;buildAchList();
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
+
+/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.35) ═══════════════
+   Правила (см. MONETIZATION.md в репозитории): игрок всегда выбирает сам; реклама только за награду; без фальшивых таймеров;
+   принудительная (interstitial) реклама ВЫКЛЮЧЕНА, пока не подключён настоящий провайдер.
+   Провайдеры: window.HTAds {rewarded(placement)->Promise<bool>, interstitial()->Promise}, window.HTPay {buy(id)->Promise<bool>}.
+   Без них работают заглушки (тестовый режим: награда выдаётся, платежи БЕЗ реальных денег — только для теста). */
+const MON={
+  cfg:{
+    packs:[{id:'e_s',e:3000,p:'99 ₽'},{id:'e_m',e:9000,p:'249 ₽',best:true},{id:'e_l',e:25000,p:'599 ₽'}],
+    starter:{id:'starter',e:6000,p:'149 ₽',days:7},noAds:{id:'no_ads',p:'249 ₽'},
+    reviveDay:3,boxHours:4,box:[[60,.55],[150,.30],[400,.12],[1000,.03]], /* шансы публикуются в магазине */
+    dailyE:[120,200,300,500,800],dailyAdFrom:3,streak7:1500,shareE:500,
+    inter:{minRuns:3,minSec:120,skipFirst:3}
+  },
+  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false},LS.get('hl3_mon',{})),
+  save(){LS.set('hl3_mon',MON.s);},
+  live(){return !!(window.HTAds||window.HTPay);},
+  revived:false
+};
+(function(){
+const S=MON.s,CF=MON.cfg;
+if(!S.first){S.first=Date.now();MON.save();}
+const dayKey=()=>todayKey();
+/* ——— провайдеры ——— */
+function adOverlay(title,sec){
+  return new Promise(res=>{
+    const o=document.createElement('div');o.className='monov';
+    o.innerHTML='<div class="monbox"><div class="monk">РЕКЛАМА · ТЕСТОВЫЙ РЕЖИМ</div><div class="monbig" id="monAdT">'+sec+'</div><div class="monsm">'+title+'</div></div>';
+    document.body.appendChild(o);let n=sec;
+    const iv=setInterval(()=>{n--;const t=o.querySelector('#monAdT');if(t)t.textContent=n;if(n<=0){clearInterval(iv);o.remove();res(true);}},1000);
+  });
+}
+MON.rewarded=function(place,title){
+  if(window.HTAds&&window.HTAds.rewarded){try{return Promise.resolve(window.HTAds.rewarded(place)).then(v=>!!v,()=>false);}catch(e){return Promise.resolve(false);}}
+  return adOverlay(title||'Награда за просмотр',3);
+};
+MON.buy=function(id){
+  if(window.HTPay&&window.HTPay.buy){try{return Promise.resolve(window.HTPay.buy(id)).then(v=>!!v,()=>false);}catch(e){return Promise.resolve(false);}}
+  return Promise.resolve(true); /* ТЕСТ: без реальных денег */
+};
+function addE(n){credits+=n;LS.set('hl3_credits',credits);updateMenuChips();if(MON.render)MON.render();}
+MON.addE=addE;
+/* ——— реклама между забегами (выкл. без настоящего провайдера) ——— */
+MON.afterRun=function(){
+  S.runs++;MON.save();
+  if(S.noAds||!(window.HTAds&&window.HTAds.interstitial))return;
+  const c=CF.inter,now=Date.now();
+  if(S.runs<=c.skipFirst||S.runs%c.minRuns!==0||now-S.interT<c.minSec*1000)return;
+  S.interT=now;S.interN++;MON.save();try{window.HTAds.interstitial();}catch(e){}
+};
+/* ——— продолжить после гибели ——— */
+function revLeft(){if(S.revDay!==dayKey()){S.revDay=dayKey();S.revN=0;MON.save();}return CF.reviveDay-S.revN;}
+MON.offerRevive=function(){
+  G.deathT=-1e9;
+  const o=document.createElement('div');o.className='monov';o.id='monRev';
+  o.innerHTML='<div class="monbox"><div class="monk">СИГНАЛ ПОТЕРЯН</div><div class="monbig">ПРОДОЛЖИТЬ?</div>'+
+    '<div class="monsm">1 корпус · 3 с неуязвимости · с места крушения. Осталось сегодня: '+revLeft()+'</div>'+
+    '<button class="bigbtn" id="monRevYes">ПРОДОЛЖИТЬ · РОЛИК</button><button class="ghostbtn" id="monRevNo">НЕТ, СПАСИБО</button></div>';
+  document.body.appendChild(o);
+  $('monRevNo').onclick=()=>{o.remove();G.deathT=2;gameOverReal();};
+  $('monRevYes').onclick=()=>{$('monRevYes').disabled=true;MON.rewarded('revive','Продолжить забег').then(ok=>{o.remove();if(ok)MON.revive();else{G.deathT=2;gameOverReal();}});};
+};
+MON.revive=function(){
+  S.revN++;MON.save();MON.revived=true;
+  obstacles.forEach(o=>{if(o.active&&o.g.position.z>-70){o.active=false;o.g.visible=false;}});
+  G.hull=1;G.maxHull=Math.max(G.maxHull,1);G.shield=false;G.invuln=3;G.ts=1;G.deathT=0;G.boosting=false;G.hitstop=0;G.slow=0;G.x=LANES[1];G.lane=1;G.vx=0;G.y=SHIP_BASE;G.vy=0;G.grounded=true;
+  shipG.visible=true;shipShadow.visible=true;if(shipGlow)shipGlow.visible=true;shipLight.intensity=1.6;
+  buildHull();setMode('run');banner('ПРОДОЛЖАЕМ!','',"green",1.2);SFX.go&&SFX.go();
+};
+MON.canRevive=function(){return !MON.revived&&!DIFFS[diffKey].zen&&revLeft()>0&&G.dist>150;};
+/* ——— экран итогов ——— */
+MON.over=function(earn,isRec){
+  MON.revived=false;
+  const b=$('monOver');if(!b)return;
+  const dbl=Math.max(0,earn);let h='';
+  if(dbl>0)h+='<button class="ghostbtn" id="monX2">×2 ЭНЕРГИИ (+'+fmt(dbl)+' ⚡) · РОЛИК</button>';
+  h+='<button class="ghostbtn" id="monShare">ПОДЕЛИТЬСЯ РЕКОРДОМ'+(S.shared?'':' · +'+CF.shareE+' ⚡')+'</button>';
+  b.innerHTML=h;
+  const x=$('monX2');if(x)x.onclick=()=>{x.disabled=true;MON.rewarded('x2','×2 энергии за забег').then(ok=>{if(ok){addE(dbl);x.textContent='✓ +'+fmt(dbl)+' ⚡';SFX.pickup&&SFX.pickup();}else x.disabled=false;});};
+  $('monShare').onclick=()=>MON.share();
+  MON.afterRun();
+};
+MON.share=function(){
+  const sc=fmt(Math.floor(G.score)),url=location.href.split('#')[0];
+  const text='Я пролетел '+fmt(G.dist)+' м и набрал '+sc+' в «ГИПЕРТРАССЕ». Побьёшь?';
+  const done=()=>{if(!S.shared){S.shared=true;MON.save();addE(CF.shareE);toast('+'+CF.shareE+' ⚡ ЗА ПЕРВЫЙ ШЕРИНГ');const s=$('monShare');if(s)s.textContent='ПОДЕЛИТЬСЯ РЕКОРДОМ';}};
+  if(navigator.share){navigator.share({title:'ГИПЕРТРАССА',text:text,url:url}).then(done,()=>{});}
+  else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{toast('ТЕКСТ СКОПИРОВАН');done();},()=>toast(text));}catch(e){toast(text);}}
+};
+/* ——— нехватка энергии: одно мягкое предложение за сессию ——— */
+let lowShown=false;
+MON.low=function(){if(lowShown||G.mode!=='menu')return;lowShown=true;setTimeout(()=>toast('НЕ ХВАТАЕТ? ЗАГЛЯНИ В МАГАЗИН — ЕСТЬ БЕСПЛАТНЫЕ НАГРАДЫ'),1700);};
+/* ——— магазин ——— */
+const boxPick=()=>{let r=Math.random(),a=0;for(const [v,p] of CF.box){a+=p;if(r<a)return v;}return CF.box[0][0];};
+const left=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.ceil(ms%36e5/6e4);return h?h+'ч '+m+'м':m+'м';};
+function dailyState(){
+  const d=dayKey();
+  if(S.day!==d){S.streak=(S.lastDay&&S.lastDay===MON.yest())?S.streak:0;S.day=d;S.claimed=0;MON.save();}
+}
+MON.yest=function(){return new Date(Date.now()-864e5).toISOString().slice(0,10);};
+MON.render=function(){
+  const el=$('monShop');if(!el)return;dailyState();
+  const boxLeft=S.boxT+CF.boxHours*36e6-Date.now();
+  let h='<div class="msTest">'+(MON.live()?'':'ТЕСТОВЫЙ РЕЖИМ: реклама — заглушка 3 с, покупки без реальных денег')+'</div>';
+  h+='<div class="segLbl">Бесплатно</div><div class="msCard"><div class="msT">ЕЖЕДНЕВНАЯ НАГРАДА · серия '+S.streak+'/7</div><div class="msDays">';
+  CF.dailyE.forEach((e,i)=>{const got=i<S.claimed,next=i===S.claimed,ad=i>=CF.dailyAdFrom;
+    h+='<button class="msDay'+(got?' got':next?' next':'')+'" data-i="'+i+'" '+(next?'':'disabled')+'><b>'+fmt(e)+'⚡</b><small>'+(got?'✓':ad?'РОЛИК':'БЕСПЛАТНО')+'</small></button>';});
+  h+='</div></div>';
+  h+='<div class="msCard"><div class="msT">БЕСПЛАТНЫЙ КОНТЕЙНЕР</div><div class="msD">Случайно 60 / 150 / 400 / 1000 ⚡ — шансы 55% / 30% / 12% / 3%. Раз в '+CF.boxHours+' ч.</div>'+
+     '<button class="bigbtn msBtn" id="msBox" '+(boxLeft>0?'disabled':'')+'>'+(boxLeft>0?'ЧЕРЕЗ '+left(boxLeft):'ОТКРЫТЬ · РОЛИК')+'</button></div>';
+  const starterOn=!S.starter&&(Date.now()-S.first)<CF.starter.days*864e5;
+  h+='<div class="segLbl">Магазин энергии</div>';
+  if(starterOn)h+='<div class="msCard hot"><div class="msT">СТАРТОВЫЙ НАБОР · один раз, ещё '+left(S.first+CF.starter.days*864e5-Date.now())+'</div><div class="msD">'+fmt(CF.starter.e)+' ⚡ — втрое выгоднее обычных</div><button class="bigbtn msBtn" data-buy="starter">'+CF.starter.p+'</button></div>';
+  CF.packs.forEach(p=>h+='<div class="msCard'+(p.best?' hot':'')+'"><div class="msT">'+fmt(p.e)+' ⚡'+(p.best?' · ЛУЧШАЯ ЦЕНА':'')+'</div><button class="bigbtn msBtn" data-buy="'+p.id+'">'+p.p+'</button></div>');
+  h+='<div class="segLbl">Прочее</div>';
+  h+='<div class="msCard"><div class="msT">УБРАТЬ РЕКЛАМУ</div><div class="msD">Навсегда: без принудительной рекламы между забегами. Награды за ролики остаются по желанию.</div>'+
+     (S.noAds?'<div class="msOk">✓ КУПЛЕНО</div>':'<button class="bigbtn msBtn" data-buy="no_ads">'+CF.noAds.p+'</button>')+'</div>';
+  h+='<div class="fineprint">Энергия ⚡ влияет только на покупку улучшений и косметики. Шансы контейнера показаны выше. Просмотр рекламы всегда добровольный.</div>';
+  el.innerHTML=h;
+  el.querySelectorAll('.msDay.next').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,e=CF.dailyE[i],go=()=>{S.claimed=i+1;if(S.claimed===1){S.lastDay=dayKey();S.streak=Math.min(7,S.streak+1);if(S.streak===7){addE(CF.streak7);toast('СЕРИЯ 7 ДНЕЙ: +'+CF.streak7+' ⚡');}}MON.save();addE(e);SFX.pickup&&SFX.pickup();};
+    if(i>=CF.dailyAdFrom)MON.rewarded('daily','Ежедневная награда').then(ok=>{if(ok)go();});else go();
+  });
+  const bx=$('msBox');if(bx&&!bx.disabled)bx.onclick=()=>{bx.disabled=true;MON.rewarded('box','Бесплатный контейнер').then(ok=>{if(ok){S.boxT=Date.now();MON.save();const v=boxPick();addE(v);toast('КОНТЕЙНЕР: +'+v+' ⚡');SFX.pickup&&SFX.pickup();}else bx.disabled=false;});};
+  el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.buy;b.disabled=true;
+    MON.buy(id).then(ok=>{if(!ok){b.disabled=false;return;}
+      if(id==='no_ads'){S.noAds=true;}else if(id==='starter'){S.starter=true;addE(CF.starter.e);}
+      else{const p=CF.packs.find(x=>x.id===id);if(p)addE(p.e);}
+      MON.save();SFX.pickup&&SFX.pickup();toast('ПОКУПКА ЗАВЕРШЕНА'+(MON.live()?'':' (ТЕСТ)'));MON.render();});
+  });
+  const dot=$('monDot');if(dot){dailyState();dot.style.display=(S.claimed<CF.dailyAdFrom||(S.boxT+CF.boxHours*36e6<Date.now()))?'inline-block':'none';}
+};
+setInterval(()=>{if(document.body.dataset.tab==='shop'&&G.mode==='menu')MON.render();},30000);
+})();
 
 /* ═══════════════ BOOT ═══════════════ */
 const steps=[

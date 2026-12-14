@@ -1,2 +1,3 @@
 node_modules/
 .camtest_copy.html
+.tmp_*
