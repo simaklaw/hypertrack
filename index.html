@@ -1,4 +1,4 @@
-<!--HT340:HEADER · HYPERTRACK v3.40 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT341:HEADER · HYPERTRACK v3.41 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.40</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.41</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -701,7 +701,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.40</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.41</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -3842,6 +3842,61 @@ function animateWorld(t,dt){
 
 
 /* ═══════════════ SHIP ═══════════════ */
+/* ═══ ДЕТАЛИЗАЦИЯ КОРПУСА (v3.41): процедурные панели, швы, болты, царапины, лёгкий рельеф ═══
+   Считается в шейдере по координатам модели — не зависит от UV и не требует больших текстур. */
+const SHIPDET={u:{uDetail:{value:1}}};
+function shipDetail(mat,key,seam,bolt){
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.uDetail=SHIPDET.u.uDetail;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;varying vec3 vON;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vON=normal;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vOP;varying vec3 vON;uniform float uDetail;
+float dtH(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float dtN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(dtH(i),dtH(i+vec3(1,0,0)),f.x),mix(dtH(i+vec3(0,1,0)),dtH(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(dtH(i+vec3(0,0,1)),dtH(i+vec3(1,0,1)),f.x),mix(dtH(i+vec3(0,1,1)),dtH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+/* x: тёмный шов, y: болт, z: царапины, w: высота рельефа */
+vec4 dtPat(vec3 p,vec3 n,float fw){
+  vec3 a=abs(n);vec2 t;float cs=${seam.toFixed(2)};
+  vec3 q=p/cs;vec2 u,id;
+  if(a.x>=a.y&&a.x>=a.z){u=q.yz;id=floor(q.yz);}else if(a.y>=a.z){u=q.xz;id=floor(q.xz);}else{u=q.xy;id=floor(q.xy);}
+  vec2 f=fract(u);vec2 e=min(f,1.-f);
+  float px=fw/cs+.0001;
+  float seamW=.035;
+  float s=1.-smoothstep(seamW,seamW+px*1.5,min(e.x,e.y));
+  /* болты вдоль швов: ряд на .12 от шва, шаг 1/${bolt.toFixed(1)} клетки */
+  float B=${bolt.toFixed(1)};
+  float bx=length(vec2((e.x-.12)*B,fract(u.y*B)-.5));
+  float by=length(vec2((e.y-.12)*B,fract(u.x*B)-.5));
+  float bw=.2+px*B;
+  float b=max(1.-smoothstep(bw*.7,bw,bx),1.-smoothstep(bw*.7,bw,by));
+  float cell=dtH(vec3(id,floor(p.x*0.)));
+  /* царапины: вытянутые вдоль корабля (ось z) */
+  float sc=dtN(vec3(p.x*55.,p.y*55.,p.z*4.5))*dtN(vec3(p.x*9.,p.y*9.,p.z*1.3)+7.);
+  float scr=smoothstep(.43,.5,sc)*(1.-smoothstep(.5,.62,sc));
+  float h=-s*.9+b*.7+scr*-.15;
+  return vec4(s,b,scr+cell*.0,h);
+}`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+vec3 dtn=normalize(vON);float dtfw=length(fwidth(vOP))*.5;
+float dtFade=uDetail*(1.-smoothstep(.0035,.012,dtfw));
+vec4 dtp=dtPat(vOP,dtn,dtfw);
+float dtCell=dtN(vOP*3.1);
+diffuseColor.rgb*=1.-dtp.x*.55*dtFade;
+diffuseColor.rgb*=1.+dtp.y*.35*dtFade;
+diffuseColor.rgb*=.93+dtCell*.12*uDetail;
+roughnessFactor=clamp(roughnessFactor+dtp.x*.35*dtFade+dtp.z*.18*dtFade+(dtCell-.5)*.1*uDetail-dtp.y*.12*dtFade,.04,1.);
+`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{float dtHh=dtp.w*dtFade;vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);
+ float dsc=1./max(length(dpx)+length(dpy),0.00001);dpx*=dsc;dpy*=dsc;
+ float dHx=dFdx(dtHh)*dsc,dHy=dFdy(dtHh)*dsc;vec3 dq1=cross(dpy,normal),dq2=cross(normal,dpx);float det=dot(dpx,dq1);
+ if(abs(det)>0.0001){vec3 gr=sign(det)*(dHx*dq1+dHy*dq2);vec3 nn=abs(det)*normal-gr*.07;if(dot(nn,nn)>0.00000001)normal=normalize(nn);}}
+`);
+  };
+  mat.customProgramCacheKey=()=>'shipdet'+key;
+  mat.needsUpdate=true;
+}
+
 let shipG,hullMat,paintMat,accentMat,glassMat,engineMat,nozzleMat,shieldMesh,shipShadow;
 const engineGlows=[],flames=[],navLights=[],brakeFlaps=[],wingTips=[];
 let trailMat,trailGeo,trailMesh,trailPos,trailA;
@@ -3908,6 +3963,7 @@ function buildShip(){
     clearcoat:.8,envMap:env,envMapIntensity:2.1,map:TEX.hullMap,normalMap:TEX.hullNormal,vertexColors:true});
   nozzleMat=new THREE.MeshStandardMaterial({color:0x7a5a30,emissive:0xff8c1a,emissiveIntensity:1.4,
     metalness:.8,roughness:.35,toneMapped:false,side:THREE.DoubleSide});
+  shipDetail(hullMat,'h',.34,4);shipDetail(paintMat,'p',.5,4);shipDetail(engineMat,'e',.22,4);
   const darkMat=new THREE.MeshBasicMaterial({color:0x05030c});
   const M=(geo,mat,x,y,z)=>{if(mat.vertexColors)shipAO(geo,.5);const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);shipG.add(m);return m;};
 
@@ -5948,7 +6004,7 @@ function hgFlip(A,W,H,out){
 }
 /* угловые скобки на 2D-иконке */
 function hgDrawBrackets(ctx,r,col){
-  return; /* v3.40: жёлтые рамки убраны */
+  return; /* v3.41: жёлтые рамки убраны */
   const [x0,y0,x1,y1]=r,L=Math.min(22,(x1-x0)*.32,(y1-y0)*.32);
   ctx.save();ctx.lineWidth=3.4;ctx.lineCap='square';ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=9;
   ctx.beginPath();
@@ -5959,7 +6015,7 @@ function hgDrawBrackets(ctx,r,col){
   ctx.stroke();ctx.restore();
 }
 
-/* ═══════════════ ГАРАЖ (v3.40): зал в стиле тюнинг-гаража вместо трассы ═══════════════
+/* ═══════════════ ГАРАЖ (v3.41): зал в стиле тюнинг-гаража вместо трассы ═══════════════
    Только геометрия + эмиссия (без новых источников света: не нагружает игру). Мир прячется на время просмотра. */
 const GAR={g:null,hid:[],on:false};
 function garageBuild(){
@@ -6162,7 +6218,7 @@ function hgFocus(snap){
   const fr=hgFrameOf(hgView(kind,id),kind==='skin'?HG_SHIPBOX:hgItemBox(kind,id));
   const Rs=kind==='skin'?HG_R:Math.max(fr.R*1.1,1.2);
   const w=HG.win,d=hgFitRegion(Rs,HG_FOV,w.h||innerHeight,w.rw||innerWidth*.6,w.rh||innerHeight*.5,.14);
-  /* v3.40: корабль виден целиком на любой вкладке; деталь задаёт только ракурс */
+  /* v3.41: корабль виден целиком на любой вкладке; деталь задаёт только ракурс */
   const frS=hgFrameOf(HG_SKINV,HG_SHIPBOX),dS=hgFitRegion(HG_R,HG_FOV,w.h||innerHeight,w.rw||innerWidth*.6,w.rh||innerHeight*.5,.14);
   HG.az0=HG.az+hgWrap(fr.az-HG.az);HG.el0=Math.max(.2,Math.min(fr.el,.5));HG.dist0=dS*1.08;HG.dFit=dS*1.08;HG.fx0=frS.L.slice();
   if(snap){HG.az=HG.az0;HG.el=HG.el0;HG.dist=HG.dist0;HG.fx=HG.fx0.slice();}
@@ -6196,7 +6252,7 @@ function hgLayout(force){
 const _hgv=new THREE.Vector3();
 function hgDeco(){
   const b=HG.brk,tag=$('hgTag');
-  const show=false; /* v3.40: рамки и подпись убраны */
+  const show=false; /* v3.41: рамки и подпись убраны */
   if(b)b.g.visible=false;
   if(!tag)return;
   if(!show){tag.classList.remove('on');return;}
@@ -6738,7 +6794,7 @@ function updateMenuChips(){
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
 
-/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.40) ═══════════════
+/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.41) ═══════════════
    Правила (см. MONETIZATION.md в репозитории): игрок всегда выбирает сам; реклама только за награду; без фальшивых таймеров;
    принудительная (interstitial) реклама ВЫКЛЮЧЕНА, пока не подключён настоящий провайдер.
    Провайдеры: window.HTAds {rewarded(placement)->Promise<bool>, interstitial()->Promise}, window.HTPay {buy(id)->Promise<bool>}.
@@ -6828,7 +6884,7 @@ MON.share=function(){
   else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{toast('ТЕКСТ СКОПИРОВАН');done();},()=>toast(text));}catch(e){toast(text);}}
 };
 
-/* ——— расходники на забег (v3.40): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
+/* ——— расходники на забег (v3.41): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
 MON.CONS=[
   {k:'shield',n:'ЩИТ СТАРТА',d:'Щит с первой секунды',c:120,ic:'⬡'},
   {k:'magnet',n:'МАГНИТ СТАРТА',d:'Притягивает орбы в начале',c:100,ic:'◎'},
@@ -6864,7 +6920,7 @@ MON.applyCons=function(){
   buildHull();updateBonusRow();
 };
 
-/* ——— комплектующие корабля (v3.40): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
+/* ——— комплектующие корабля (v3.41): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
 MON.SLOTS=[{k:'engine',n:'ДВИГАТЕЛЬ',ic:'🔥',u:'форсаж расходуется медленнее',f:v=>'−'+Math.round(v*100)+'%'},
  {k:'core',n:'ЯДРО',ic:'◉',u:'бонусы длятся дольше',f:v=>'+'+Math.round(v*100)+'%'},
  {k:'wings',n:'КРЫЛЬЯ',ic:'⟁',u:'рывок перезаряжается быстрее',f:v=>'−'+v.toFixed(1)+' с'},
@@ -6903,7 +6959,7 @@ MON.renderParts=function(){
     credits-=R.cost;LS.set('hl3_credits',credits);S.parts[id]=1;S.eq[id.split(':')[0]]=id;MON.save();SFX.pickup&&SFX.pickup();toast('УСТАНОВЛЕНО: '+pName(id));MON.renderParts();updateMenuChips();});
 };
 
-/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.40); следы двигателя не трогаем ——— */
+/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.41); следы двигателя не трогаем ——— */
 MON.LIV=[{n:'АРКТИКА',h:0x6a8fb8,p:0x2d4560,c:250},{n:'ЛАВА',h:0x7a1d12,p:0x3a0a06,c:250},{n:'ЛЕС',h:0x1f5a3a,p:0x0e2c1c,c:250},
  {n:'ПЕСОК',h:0x9a7a45,p:0x4d3a1c,c:250},{n:'ГРАФИТ',h:0x2a2d33,p:0x111317,c:250},{n:'РОЗА',h:0x8a3a6a,p:0x44183a,c:250},
  {n:'ХРОМ',h:0xc9d2de,p:0x6c7886,pay:'99 ₽'},{n:'ГОЛОГРАММА',h:0x3a1a8e,p:0x1ac8e0,pay:'99 ₽'}];
@@ -6937,7 +6993,7 @@ MON.bindTune=function(el){
   });
 };
 
-/* ——— ранг пилота (v3.40): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
+/* ——— ранг пилота (v3.41): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
 MON.rankOf=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/50))+1;
 MON.xpFor=r=>50*(r-1)*(r-1);
 MON.need={0:1,1:3,2:6}; /* ранг для покупки детали обычной / редкой / эпической напрямую */
