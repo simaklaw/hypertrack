@@ -1,4 +1,4 @@
-<!--HT342:HEADER · HYPERTRACK v3.42 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT343:HEADER · HYPERTRACK v3.43 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.42</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.43</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
@@ -701,7 +701,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.42</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.43</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -741,7 +741,7 @@ body[data-tab="hangar"] #hgView{display:block}
     <section class="mtab" data-t="hangar">
       <div id="hgNew">
         <div id="hgSub">
-          <button data-h="skin">КОРАБЛИ<i>6</i></button><button data-h="upg">УЛУЧШЕНИЯ<i>10</i></button><button data-h="tune">ТЮНИНГ<i>12</i></button>
+          <button data-h="skin">КОРАБЛИ<i>6</i></button><button data-h="upg">УЛУЧШЕНИЯ<i>10</i></button><button data-h="tune">ТЮНИНГ<i>15</i></button>
         </div>
         <div id="hgList"></div>
         <div id="hgDetail"></div>
@@ -2511,7 +2511,10 @@ const TUNE=[
   {id:'diffuser',n:'ДИФФУЗОР',d:'Заднее днище с рёбрами',cost:400},
   {id:'winglets',n:'ВИНГЛЕТЫ',d:'Загнутые законцовки на крыльях',cost:450},
   {id:'exhaust',n:'ВЫХЛОПНЫЕ ТРУБЫ',d:'Спаренные трубы над двигателями',cost:350},
-  {id:'lights',n:'ХОДОВЫЕ ОГНИ',d:'Белые и красные огни по носу и хвосту',cost:300}
+  {id:'lights',n:'ФАРЫ И СТОП-СИГНАЛЫ',d:'Фары с лучом вперёд, красные стопы сзади (ярче при торможении)',cost:300},
+  {id:'pitot',n:'ТРУБКА ПИТО',d:'Датчик скорости на носу, как у самолёта',cost:250},
+  {id:'radome',n:'РАДАР-КУПОЛ',d:'Обтекатель радара на хребте',cost:350},
+  {id:'airbrake',n:'ВОЗДУШНЫЙ ТОРМОЗ',d:'Щиток на спине, поднимается при торможении',cost:400}
 ];
 let tune=Object.assign({own:{},on:{}},LS.get('hl3_tune',{}));
 let upg=Object.assign({tank:0,magnet:0,dash:0,armor:0,regen:0,agile:0,coin:0,power:0,launch:0,insul:0},LS.get('hl3_upg',{}));
@@ -2735,7 +2738,7 @@ function buildWorld(){
   world.neb.forEach(o=>HL.skyAdd(o));world.aur.forEach(o=>HL.skyAdd(o));world.haze.forEach(o=>HL.skyAdd(o));
   HL.skyAdd(world.station);HL.skyAdd(world.stars);world.meteors.forEach(m=>HL.skyAdd(m.grp));
 }
-const world={pylons:[],arches:[],towers:[],sideRocks:[],boss:null,trackMat:null,floorMat:null,railMat:null,railGlowMat:null,pylMat:null,pylGlow:null,archMat:null,spin:[],pulse:[],glowA:null,glowB:null,crystalMat:null,bannerMat:null,neb:[],debris:[],dust:null,station:null,meteors:[],nextMeteor:3,gulls:null,gullC:[],gullCd:6,devils:null,devilPool:[],devilNext:2,faunaReady:false,spaceObjs:[],spaceOn:true,sunPos:new THREE.Vector3(190,205,-900),fogD:.0042,sky:null,mars:null,ocean:null,piers:null,pierFoam:null,water:null,marsGround:null,pierMat:null,biomeChunks:[],biomeReady:false,alien:null,roadG1:null,roadG2:null,capA:null,capB:null,underGlow:null,stars:null,streaks:null,aur:[],haze:[],rockMat:null,rockGeo:null};
+const world={pylons:[],arches:[],towers:[],sideRocks:[],sideYard:[],boss:null,trackMat:null,floorMat:null,railMat:null,railGlowMat:null,pylMat:null,pylGlow:null,archMat:null,spin:[],pulse:[],glowA:null,glowB:null,crystalMat:null,bannerMat:null,neb:[],debris:[],dust:null,station:null,meteors:[],nextMeteor:3,gulls:null,gullC:[],gullCd:6,devils:null,devilPool:[],devilNext:2,faunaReady:false,spaceObjs:[],spaceOn:true,sunPos:new THREE.Vector3(190,205,-900),fogD:.0042,sky:null,mars:null,ocean:null,piers:null,pierFoam:null,water:null,marsGround:null,pierMat:null,biomeChunks:[],biomeReady:false,alien:null,roadG1:null,roadG2:null,capA:null,capB:null,underGlow:null,stars:null,streaks:null,aur:[],haze:[],rockMat:null,rockGeo:null};
 
 /* ═══════════════ ПРИДОРОЖНЫЕ КОНСТРУКЦИИ ═══════════════ */
 function buildRoadside(){
@@ -3641,6 +3644,7 @@ function biomeAnim(t,dt){
 const BIOME_CFG={
   lane:{space:true,fog:.0042,sun:[190,205,-900],sunL:[120,80,-180,0xfff0d0,1.35],dust:[0xcfe0ff,.55,.55]},
   asteroid:{space:true,fog:.0042,sun:[190,205,-900],sunL:[120,80,-180,0xfff0d0,1.35],dust:[0xcfe0ff,.55,.55]},
+  yard:{space:true,fog:.0050,sun:[-210,160,-900],sunL:[-120,70,-180,0xffd0a0,1.2],dust:[0xffb070,.5,.5]},
   mars:{space:false,stars:true,fog:.0052,sun:[-250,220,-940],sunL:[-60,60,-200,0xffb890,1.15],top:0x040208,sunCol:0xcfe4ff,halo:[.35,.55,1],mode:0,size:.0007,pier:0x8a5a48,dust:[0xff9a60,1.1,.5]},
   ocean:{space:false,stars:false,fog:.0040,sun:[120,170,-980],sunL:[40,60,-260,0xffe8c8,.78],top:0x09183c,sunCol:0xfff0d0,halo:[.8,.58,.36],mode:1,size:.0011,pier:0x5c6672,dust:[0xffffff,.8,.0]}
 };
@@ -3714,6 +3718,7 @@ function setBiomeVisuals(b,soft){
   world.meteors.forEach(m=>{m.grp.visible=false;m.on=false;});
   if(world.underGlow)world.underGlow.visible=sp;
   world.sideRocks.forEach(r=>{r.visible=b==='asteroid';});
+  world.sideYard.forEach(r=>{r.visible=b==='yard';});
   if(!world.biomeReady)return;
   const p=presence(b);setMk(0,200,p,p);
   world.sky.visible=!sp;world.mars.visible=!!p.mars;world.ocean.visible=!!p.ocean;world.piers.visible=!!p.piers;world.pierFoam.visible=false;
@@ -3731,9 +3736,9 @@ function setBiomeVisuals(b,soft){
    земля/вода/опоры растворяются по мировой z, небо поднимается от горизонта, свет/туман/пыль смешиваются по прогрессу. */
 const TR_LEAD=240,TR_W=110;
 const sm01=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-const BIOME_NAME={lane:'ГИПЕРТРАССА',asteroid:'АСТЕРОИДЫ',mars:'МАРС',ocean:'ОКЕАН'};
+const BIOME_NAME={lane:'ГИПЕРТРАССА',asteroid:'АСТЕРОИДЫ',mars:'МАРС',ocean:'ОКЕАН',yard:'ЗАБРОШЕННАЯ ВЕРФЬ'};
 /* тема (цвета рельс/тумана) для биома: Марс и океан имеют свои, обычные сектора ходят по шести космическим палитрам */
-function themeFor(b,sec){return b==='mars'?6:b==='ocean'?7:Math.max(0,sec-1)%6;}
+function themeFor(b,sec){return b==='mars'?6:b==='ocean'?7:b==='yard'?8:Math.max(0,sec-1)%6;}
 const _c3=new THREE.Color();
 function trStart(to){
   if(!world.biomeReady)return false;
@@ -3771,6 +3776,7 @@ function trTick(){
   if(world.underGlow)world.underGlow.visible=world.spaceOn;
   if(world.stars)world.stars.visible=pr<.6?(A.space||!!A.stars):(B.space||!!B.stars);
   world.sideRocks.forEach(r=>{r.visible=(r.position.z<-R?T.to:T.from)==='asteroid';});
+  world.sideYard.forEach(r=>{r.visible=(r.position.z<-R?T.to:T.from)==='yard';});
   /* цвета темы и плотность тумана перетекают вместе с прогрессом перехода (раньше — один рывок на R<300, отсюда «молочная вспышка») */
   const tp=sm01(.04,.9,pr),ta=THEMES[T.thA%THEMES.length],tb=THEMES[T.thB%THEMES.length];
   for(const k in tCur){if(!tTgt[k])tTgt[k]=new THREE.Color();tTgt[k].set(ta[k]).lerp(_c3.set(tb[k]),tp);}
@@ -3849,7 +3855,7 @@ function animateWorld(t,dt){
 
 
 /* ═══════════════ SHIP ═══════════════ */
-/* ═══ ДЕТАЛИЗАЦИЯ КОРПУСА (v3.42): процедурные панели, швы, болты, царапины, лёгкий рельеф ═══
+/* ═══ ДЕТАЛИЗАЦИЯ КОРПУСА (v3.43): процедурные панели, швы, болты, царапины, лёгкий рельеф ═══
    Считается в шейдере по координатам модели — не зависит от UV и не требует больших текстур. */
 const SHIPDET={u:{uDetail:{value:1}}};
 function shipDetail(mat,key,seam,bolt){
@@ -3905,7 +3911,7 @@ roughnessFactor=clamp(roughnessFactor+dtp.x*.35*dtFade+dtp.z*.18*dtFade+(dtCell-
 }
 
 let shipG,hullMat,paintMat,accentMat,glassMat,engineMat,nozzleMat,shieldMesh,shipShadow;
-const engineGlows=[],flames=[],navLights=[],brakeFlaps=[],wingTips=[];
+const engineGlows=[],flames=[],navLights=[],brakeFlaps=[],wingTips=[],LAMPM={h:[],t:[],hm:[]};
 let trailMat,trailGeo,trailMesh,trailPos,trailA;
 const TN=34,hist=[[],[]];
 /* среда отражений для корабля: небо с солнцем, планетой и мягкими световыми полосами */
@@ -4178,15 +4184,41 @@ function buildShip(){
      const m=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,.02,12),darkMat);m.rotation.x=Math.PI/2;m.position.set(s*.62+t*.07,.26,1.63);g.add(m);
    }));
    TN('exhaust',g);}
-  /* ходовые огни */
+  /* фары (с лучом) и стоп-сигналы */
   {const g=new THREE.Group();
    const wM=new THREE.MeshBasicMaterial({color:0xfff6e0,toneMapped:false}),rM=new THREE.MeshBasicMaterial({color:0xff2a3a,toneMapped:false});
+   LAMPM.h.length=0;LAMPM.t.length=0;LAMPM.hm=[];
+   const cg=new THREE.ConeGeometry(.34,3.4,16,1,true);cg.rotateX(Math.PI/2);
+   {const pos=cg.attributes.position,col=new Float32Array(pos.count*3);
+    for(let i=0;i<pos.count;i++){const t=(pos.getZ(i)+1.7)/3.4;/* 1 у вершины (к кораблю), 0 на дальнем конце */const v=Math.pow(Math.max(0,t),1.6);col[i*3]=col[i*3+1]=col[i*3+2]=v;}
+    cg.setAttribute('color',new THREE.BufferAttribute(col,3));}
    [-1,1].forEach(s=>{
      const n=new THREE.Mesh(new THREE.BoxGeometry(.1,.025,.03),wM);n.position.set(s*.16,-.02,-1.62);g.add(n);
+     const cone=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0xfff6e0,vertexColors:true,transparent:true,opacity:.09,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+     cone.position.set(s*.16,-.02,-1.62-1.7);g.add(cone);LAMPM.hm.push(cone.material);
      const t=new THREE.Mesh(new THREE.BoxGeometry(.2,.025,.02),rM);t.position.set(s*.62,.12,1.8);g.add(t);
      const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0xff2a3a,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));gl.scale.set(.4,.4,1);gl.position.set(s*.62,.12,1.82);g.add(gl);
+     LAMPM.t.push(gl);
    });
+   LAMPM.h.push(wM);
    TN('lights',g);}
+  /* трубка Пито */
+  {const g=new THREE.Group();
+   const tb=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.55,8),chromeM);tb.rotation.x=Math.PI/2;tb.position.set(0,-.02,-2.2);g.add(tb);
+   const tp=new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),accentMat);tp.position.set(0,-.02,-2.48);g.add(tp);
+   TN('pitot',g);}
+  /* радар-купол */
+  {const g=new THREE.Group();
+   const y=topY(-.95,0);
+   const base=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.04,16),paintMat);base.position.set(0,y+.01,-.95);g.add(base);
+   const dome=new THREE.Mesh(new THREE.SphereGeometry(.1,16,10,0,Math.PI*2,0,Math.PI/2),chromeM);dome.scale.set(1,.8,1.5);dome.position.set(0,y+.03,-.95);g.add(dome);
+   const rg=new THREE.Mesh(new THREE.TorusGeometry(.105,.008,6,20),accentMat);rg.rotation.x=Math.PI/2;rg.position.set(0,y+.032,-.95);rg.scale.set(1,1.5,1);g.add(rg);
+   TN('radome',g);}
+  /* воздушный тормоз: щиток на спине поднимается при скольжении */
+  {const g=new THREE.Group(),piv=new THREE.Group();piv.position.set(0,.27,1.05);g.add(piv);
+   const pl=new THREE.Mesh(shipAO(new THREE.BoxGeometry(.5,.025,.36),.5),paintMat);pl.position.set(0,0,.18);piv.add(pl);
+   const ed=new THREE.Mesh(new THREE.BoxGeometry(.5,.012,.02),accentMat);ed.position.set(0,.015,.36);piv.add(ed);
+   g.userData.piv=piv;TN('airbrake',g);}
   refreshShipParts();
 
   /* хвостовые стабилизаторы */
@@ -4470,6 +4502,88 @@ function buildPools(){
     m.visible=false;scene.add(m);world.sideRocks.push(m);
   }
 
+  /* ═══ ЗАБРОШЕННАЯ ОРБИТАЛЬНАЯ ВЕРФЬ (v3.43): фоновые конструкции вдоль трассы, без коллизий ═══
+     Каждая конструкция — один слитый меш + один меш огней (всего ~2 вызова отрисовки на конструкцию). */
+  {
+    const mergeParts=parts=>{
+      const P=[],N=[],C=[],U=[];
+      const nm=new THREE.Matrix3();
+      for(const pt of parts){
+        let g=pt.g.index?pt.g.toNonIndexed():pt.g.clone();
+        g.applyMatrix4(pt.m);nm.getNormalMatrix(pt.m);
+        const pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv;
+        for(let i=0;i<pa.count;i++){
+          P.push(pa.getX(i),pa.getY(i),pa.getZ(i));
+          const n=new THREE.Vector3(na.getX(i),na.getY(i),na.getZ(i));n.applyMatrix3(nm).normalize();N.push(n.x,n.y,n.z);
+          C.push(pt.c.r,pt.c.g,pt.c.b);U.push(ua?ua.getX(i):0,ua?ua.getY(i):0);
+        }
+        g.dispose();
+      }
+      const G2=new THREE.BufferGeometry();
+      G2.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G2.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
+      G2.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G2.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
+      return G2;
+    };
+    const M4=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||1,sz||1));
+    const cSteel=new THREE.Color(0x4a5360),cDark=new THREE.Color(0x232830),cOr=new THREE.Color(0xc8661a),cYel=new THREE.Color(0xd9b21e),cRust=new THREE.Color(0x6a3a22);
+    const BX=new THREE.BoxGeometry(1,1,1),CY=new THREE.CylinderGeometry(1,1,1,10);
+    const box=(P,x,y,z,sx,sy,sz,c,rx,ry,rz)=>P.push({g:BX,m:M4(x,y,z,rx,ry,rz,sx,sy,sz),c:c});
+    const cyl=(P,x,y,z,r,l,c,rx,ry,rz)=>P.push({g:CY,m:M4(x,y,z,rx,ry,rz,r,l,r),c:c});
+    const lamp=(L,x,y,z,s)=>L.push({g:BX,m:M4(x,y,z,0,0,0,s,s,s),c:new THREE.Color(1,1,1)});
+    /* 1. портал-гантри: рама в плоскости «вдоль трассы — вверх» с фермой и полосами опасности */
+    const mkGantry=()=>{const P=[],L=[];
+      [-7,7].forEach(z=>{box(P,0,6,z,1.1,12,1.1,cSteel);box(P,0,.4,z,2,.8,2,cDark);
+        for(let i=0;i<4;i++)box(P,0,1.5+i*3,z,1.4,.35,1.4,i%2?cYel:cDark);});
+      box(P,0,12.2,0,1.3,1.4,16,cSteel);
+      for(let i=0;i<8;i++)box(P,0,12.95,-7+i*2,1.32,.18,.9,i%2?cOr:cDark);
+      for(let i=0;i<6;i++){const z0=-6+i*2.4;box(P,0,9,z0,.35,.35,4.4,cDark,(i%2?.9:-.9),0,0);}
+      box(P,0,7.5,0,.5,.5,14,cDark);box(P,0,3.5,0,.5,.5,14,cDark);
+      cyl(P,0,13.5,0,.12,2.2,cSteel);lamp(L,0,14.7,0,.45);lamp(L,0,12.9,-7.6,.3);lamp(L,0,12.9,7.6,.3);
+      return {P:P,L:L};};
+    /* 2. рёбра остова: полуразрушенный корпус (дуга шпангоутов, оси вдоль x) */
+    const mkRibs=()=>{const P=[],L=[];
+      const arc=new THREE.TorusGeometry(10,.45,6,26,Math.PI*1.15);
+      for(let i=0;i<4;i++)P.push({g:arc,m:M4(0,0,-9+i*6,0,Math.PI/2,0,1,1,1),c:i%2?cSteel:cRust});
+      /* соединяющие лонжероны */
+      for(let k=0;k<5;k++){const a=k/4*Math.PI*1.15;box(P,0,Math.sin(a)*10,Math.cos(a)*10*0+(-9+9),.3,.3,20,cDark,0,0,0);}
+      box(P,0,0,0,.5,.5,24,cDark);box(P,0,9,0,.4,.4,24,cDark);
+      lamp(L,0,10,-9,.35);lamp(L,0,10,9,.35);
+      return {P:P,L:L};};
+    /* 3. кран: мачта, стрела, противовес, трос с крюком */
+    const mkCrane=()=>{const P=[],L=[];
+      box(P,0,8,0,1.3,16,1.3,cSteel);box(P,0,.4,0,3.2,.8,3.2,cDark);
+      for(let i=0;i<5;i++)box(P,0,2.5+i*3,0,1.55,.3,1.55,i%2?cYel:cDark);
+      box(P,0,16.4,2,1,1,18,cOr);box(P,0,16.2,-9,2.2,2,2.4,cDark);
+      cyl(P,0,12,10.4,.06,8,cDark);box(P,0,7.6,10.4,.9,.9,.9,cYel);
+      box(P,0,17,0,.4,2.8,.4,cDark,.5,0,0);
+      lamp(L,0,17.3,11,.45);lamp(L,0,17.9,-9,.3);
+      return {P:P,L:L};};
+    /* 4. дрейфующие обломки + цилиндрический бак с поясами */
+    const mkDebris=()=>{const P=[],L=[];
+      cyl(P,0,5,0,2.1,9,cSteel,0,0,Math.PI/2*0+0);
+      for(let i=0;i<4;i++)cyl(P,0,5,-3.2+i*2.1,2.2,.35,i%2?cOr:cDark,0,0,0);
+      P[0].m=M4(0,5,0,Math.PI/2,0,0,2.1,9,2.1);
+      for(let i=0;i<4;i++)P[1+i].m=M4(0,5,-3.2+i*2.1,Math.PI/2,0,0,2.2,.35,2.2);
+      for(let i=0;i<9;i++){const r=()=>Math.random();box(P,0,3+r()*9,-9+r()*18,.25+r()*.4,1+r()*3.2,1+r()*3.8,r()<.5?cSteel:r()<.5?cDark:cRust,r()*3,r()*3,r()*3);}
+      lamp(L,0,10.2,0,.3);
+      return {P:P,L:L};};
+    const mkMat=()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,metalness:.65,roughness:.5,envMap:shipEnvMap(),envMapIntensity:1.1});
+      try{shipDetail(m,'y',1.1,3);}catch(e){}return m;};
+    const yMat=mkMat();
+    world.yardLamp=new THREE.MeshBasicMaterial({color:0xff7a1a,toneMapped:false});
+    world.yardLamp2=new THREE.MeshBasicMaterial({color:0xff2a3a,toneMapped:false});
+    const tpls=[mkGantry,mkRibs,mkCrane,mkDebris,mkGantry,mkCrane].map(f=>{const o=f();return {g:mergeParts(o.P),l:mergeParts(o.L)};});
+    for(let i=0;i<24;i++){
+      const T=tpls[i%tpls.length],side=i%2?1:-1,grp=new THREE.Group();
+      const m=new THREE.Mesh(T.g,yMat);grp.add(m);
+      const lm=new THREE.Mesh(T.l,i%3?world.yardLamp:world.yardLamp2);grp.add(lm);
+      grp.position.set(side*rand(14,44),rand(-5,4),-rand(10,300));
+      const s=rand(.9,1.7);grp.scale.set(1,s,s);grp.rotation.y=side>0?0:Math.PI;
+      grp.visible=false;scene.add(grp);world.sideYard.push(grp);
+    }
+  }
+
+
   for(let i=0;i<90;i++){
     const g=new THREE.Group();
     g.add(new THREE.Mesh(GEO.orb,MAT.orb));
@@ -4515,7 +4629,7 @@ function spawnOb(type,lane,z,y){
   o.g.position.set(o.x,o.baseY,z);o.g.visible=true;
   return o;
 }
-function spawnOrb(x,y,z){for(const o of orbs)if(!o.active){o.active=true;o.baseY=y;o.mOff=0;o.pz=undefined;o.ph=rand(0,6.3); /*HT328:B8R*/
+function spawnOrb(x,y,z){for(const o of orbs)if(!o.active){o.active=true;o.baseY=y;o.mOff=0;o.pz=undefined;o.px=undefined;o.py=undefined;o.ph=rand(0,6.3); /*HT328:B8R*/
   o.g.position.set(x,y,z);o.g.visible=true;return;}}
 function orbLine(lane,z0,n,dz){for(let i=0;i<n;i++)spawnOrb(LANES[lane],.95,z0-i*(dz||2.4));}
 function orbArc(lane,zc){for(let i=0;i<7;i++){const t=i/6;spawnOrb(LANES[lane],.85+2.25*Math.sin(Math.PI*t),zc+(t-.5)*8.0);}}
@@ -4895,7 +5009,8 @@ const THEMES=[
   {rail:0xff3355,orb:0xffb020,pyl:0xff8055,fog:0x11030d,grid:0xbe123c,track:0xffb020,key:0xff3355,rim:0xff9a60},
   {rail:0x3b82f6,orb:0xff7ac8,pyl:0xff7ac8,fog:0x040514,grid:0x4338ca,track:0xffb0dc,key:0x3b82f6,rim:0xff7ac8},
   {rail:0xff6a2a,orb:0xffd27a,pyl:0xff9a50,fog:0x51180d,grid:0x8a3a20,track:0xffd2b0,key:0xff8a4a,rim:0xffb878},
-  {rail:0x1f86b0,orb:0xfff0a0,pyl:0x3ea6c4,fog:0x426ba5,grid:0x143e60,track:0x6f8294,key:0xe8c89a,rim:0x7fc4e0}
+  {rail:0x1f86b0,orb:0xfff0a0,pyl:0x3ea6c4,fog:0x426ba5,grid:0x143e60,track:0x6f8294,key:0xe8c89a,rim:0x7fc4e0},
+  {rail:0xff8a1a,orb:0x22e0ff,pyl:0xff9a30,fog:0x0a0d14,grid:0x3a4a60,track:0xb7c2d0,key:0xffb070,rim:0x6ab8ff}
 ];
 const tCur={rail:new THREE.Color(),orb:new THREE.Color(),pyl:new THREE.Color(),fog:new THREE.Color(),
   grid:new THREE.Color(),track:new THREE.Color(),key:new THREE.Color(),rim:new THREE.Color()};
@@ -4929,15 +5044,16 @@ function tickTheme(dt){
 /* биомы: астероидное поле каждые 3 сектора (кроме боссовых) */
 function biomeOf(s){
   if(s<=1||s%5===0)return 'lane';
-  return ['ocean','mars','asteroid'][(s-2-Math.floor((s-1)/5))%3];
+  return ['ocean','mars','asteroid','yard'][(s-2-Math.floor((s-1)/5))%4];
 }
-const BIOME_TXT={lane:'',asteroid:' · АСТЕРОИДЫ',mars:' · МАРС',ocean:' · ОКЕАН'};
+const BIOME_TXT={lane:'',asteroid:' · АСТЕРОИДЫ',mars:' · МАРС',ocean:' · ОКЕАН',yard:' · ВЕРФЬ'};
 function applyBiome(b){
   const changed=b!==G.biome;
-  if(G.mode==='run'&&changed){setTimeout(()=>alienEvent(true),1500);flash(b==='ocean'?'rgba(180,230,255,.5)':b==='mars'?'rgba(255,150,90,.5)':'rgba(200,170,255,.4)',.4);}
+  if(G.mode==='run'&&changed){setTimeout(()=>alienEvent(true),1500);flash(b==='ocean'?'rgba(180,230,255,.5)':b==='mars'?'rgba(255,150,90,.5)':b==='yard'?'rgba(255,170,90,.4)':'rgba(200,170,255,.4)',.4);}
   G.biome=b;const ast=b==='asteroid';
   world.towers.forEach(t=>{t.visible=false;});
   world.sideRocks.forEach(r=>{r.visible=ast;});
+  world.sideYard.forEach(r=>{r.visible=b==='yard';});
   setBiomeVisuals(b);
 }
 
@@ -5172,6 +5288,7 @@ function pickPattern(){
   if(G.biome==='asteroid'){w=[['rock',6],['orbs',1],['single',1],['hurdle',1],['gate',1],['ring',1]];}
   else{
     w=[['single',3],['orbs',2],['hurdle',2]];
+    if(G.biome==='yard'&&s>=2)w.push(['rock',1]);
     if(s>=2)w.push(['double',2],['combo',1]);
     if(s>=2)w.push(['ring',2]);
     if(s>=3)w.push(['gate',2],['over',2]);
@@ -5451,6 +5568,8 @@ function worldScroll(dz){
   for(const a of world.arches){a.position.z+=dz;if(a.position.z>28)a.position.z-=472;}
   cosmosScroll(dz);
   for(const t of world.towers){t.position.z+=dz*.42;if(t.position.z>34)t.position.z-=324;}
+  if(world.yardLamp){const bl=.55+.45*Math.sin(G.t*3.2);world.yardLamp.color.setRGB(1*bl,.48*bl,.1*bl);world.yardLamp2.color.setRGB(1,.12+.1*bl,.15);}
+  for(const r of world.sideYard){if(!r.visible)continue;r.position.z+=dz*.7;if(r.position.z>40)r.position.z-=340;}
   for(const r of world.sideRocks){r.position.z+=dz*.7;r.rotation.x+=.002;r.rotation.y+=.003;if(r.position.z>34)r.position.z-=330;}
   for(const o of obstacles)if(o.active){o.g.position.z+=dz;if(o.g.position.z>KILL_Z){o.active=false;o.g.visible=false;}}
   for(const o of orbs)if(o.active){o.g.position.z+=dz;if(o.g.position.z>KILL_Z){o.active=false;o.g.visible=false;}}
@@ -5501,6 +5620,8 @@ function shipPhysics(dt){
   shipG.visible=(G.invuln<=0&&G.ghost<=0)||Math.floor(G.t*15)%2===0;
   /* air brakes */
   brakeFlaps.forEach(f=>{f.m.rotation.x=damp(f.m.rotation.x,G.sliding?-.7:0,14,dt);});
+  if(shipTune){const ab=shipTune.airbrake;if(ab&&ab.visible){const pv=ab.userData.piv;pv.rotation.x=damp(pv.rotation.x,G.sliding?-.9:0,14,dt);}
+    const lt=shipTune.lights;if(lt&&lt.visible){const k=G.sliding?1:.55;LAMPM.t.forEach(s=>{s.material.opacity=damp(s.material.opacity,.45*k+.3,12,dt);s.scale.setScalar(damp(s.scale.x,G.sliding?.7:.4,12,dt));});}}
   /* shadow */
   shipShadow.position.x=G.x+HX.shipX;shipGlow.visible=shipShadow.visible;shipGlow.position.x=G.x+HX.shipX;
   const hh=G.y-SHIP_BASE,sc=clamp(1-hh/3.6,.45,1);
@@ -5638,7 +5759,8 @@ function collisions(){
       }
     }
   }
-  const magR=G.magnet>0?(G.boosting?330:200):(G.boosting?22:7); /* без бонуса «Магнит» орбы почти не притягиваются (радиус ~2.6 м) */
+  const magRr=(G.magnet>0?14:2.6)+Math.min(14,G.effSpeed*.12*(G.boosting?1.4:1)); /* радиус магнита растёт со скоростью (v3.43) */
+  const magR=G.magnet>0?magRr*magRr:(G.boosting?22:7); /* без бонуса «Магнит» орбы почти не притягиваются (радиус ~2.6 м) */
   for(const o of orbs){
     if(!o.active)continue;
     const p=o.g.position;
@@ -5647,10 +5769,17 @@ function collisions(){
     p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+(o.mOff||0); /*HT328:B8*/
     const pz0=(o.pz===undefined||Math.abs(p.z-o.pz)>14)?p.z:o.pz;
     const dx=p.x-sx,dy=p.y-sy,dz=p.z,d2=dx*dx+dy*dy+dz*dz;
-    if(d2<magR&&d2>1){const k=G.magnet>0?.5:.13;p.x-=dx*k;p.z-=dz*k*.8;o.mOff=Math.max(.3-o.baseY,Math.min(1.2,(o.mOff||0)-dy*k));p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+o.mOff;} /*HT328:MAG*/
-    const crossed=pz0<-1.6&&p.z>1.6,near=G.magnet>0&&(p.x-sx)*(p.x-sx)+(p.y-sy)*(p.y-sy)+p.z*p.z<9; /* пролёт за кадр / магнит: орбы не «проскакивают» без сбора */
+    if(d2<magR&&d2>1){const k=G.magnet>0?.5:.13;p.x-=dx*k;if(G.magnet<=0)p.z-=dz*k*.8;o.mOff=Math.max(.3-o.baseY,Math.min(1.2,(o.mOff||0)-dy*k));p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+o.mOff;} /*HT328:MAG*/
+    /* v3.43: проверка по отрезку пути орба за шаг — на любой скорости ближайшая точка к кораблю засчитывается */
+    let swept=false;
+    {const ax=(o.px===undefined?p.x:o.px)-sx,ay=(o.py===undefined?p.y:o.py)-sy,az=pz0,bx=p.x-sx,by=p.y-sy,bz=p.z;
+     const ex=bx-ax,ey=by-ay,ez=bz-az,L=ex*ex+ey*ey+ez*ez;
+     if(L>1e-6&&L<400){const t=Math.max(0,Math.min(1,-(ax*ex+ay*ey+az*ez)/L)),cx=ax+ex*t,cy=ay+ey*t,cz=az+ez*t;
+       swept=G.magnet>0?(cx*cx+cy*cy+cz*cz<9):(Math.abs(cz)<1.6&&Math.abs(cx)<1.25&&Math.abs(cy)<1.45);}
+     o.px=p.x;o.py=p.y;}
+    const crossed=swept||(pz0<-1.6&&p.z>1.6),near=G.magnet>0&&(p.x-sx)*(p.x-sx)+(p.y-sy)*(p.y-sy)+p.z*p.z<9; /* пролёт за кадр / магнит: орбы не «проскакивают» без сбора */
     o.pz=p.z;
-    if((Math.abs(p.z)<1.6||crossed||near)&&Math.abs(p.x-sx)<(near?3:1.25)&&Math.abs(p.y-sy)<(near?3:1.45)){
+    if(swept||((Math.abs(p.z)<1.6||crossed||near)&&Math.abs(p.x-sx)<(near?3:1.25)&&Math.abs(p.y-sy)<(near?3:1.45))){
       o.active=false;o.g.visible=false;G.orbsGot++;addCoins(1);
       const b=26*G.mult*(G.boosting?2:1);addScore(b);addHeat(1);gainBoost(5);
       missionProgress('orbs',1);popup('+'+b,'p-orb');SFX.orb();
@@ -5718,7 +5847,7 @@ function runSim(dt){
     const boss=ns%5===0&&!G.bossSeen[ns];
     if(boss){G.bossSeen[ns]=true;startBoss(ns);}
     else{
-      banner('СЕКТОР '+String(ns).padStart(2,'0'),nb==='asteroid'?'астероидное поле · держись центра':nb==='mars'?'МАРС · красная пустыня на закате':nb==='ocean'?'ОКЕАН · дорога над морем':'скорость растёт · бонус +250','',2.2);
+      banner('СЕКТОР '+String(ns).padStart(2,'0'),nb==='asteroid'?'астероидное поле · держись центра':nb==='yard'?'ЗАБРОШЕННАЯ ВЕРФЬ · краны, остовы, обломки':nb==='mars'?'МАРС · красная пустыня на закате':nb==='ocean'?'ОКЕАН · дорога над морем':'скорость растёт · бонус +250','',2.2);
       SFX.sector();
     }
     vib(16);checkAchs();
@@ -5956,7 +6085,10 @@ const HGM={
     diffuser:{ico:'♨️',what:'Заднее днище с продольными рёбрами и неоновой кромкой.',v:{az:.3,el:.1,R:1.6,w:.3,t:0.5}},
     winglets:{ico:'🪽',what:'Загнутые вверх законцовки крыльев с неоновой кромкой.',v:{az:1.4,el:.3,R:2.1,w:.4,t:0.6}},
     exhaust:{ico:'🔩',what:'Две спаренные хромированные трубы над двигателями.',v:{az:.4,el:.35,R:1.4,w:.2,t:0.5}},
-    lights:{ico:'🚨',what:'Белые огни по носу и красные по хвосту — как у настоящего гоночного болида.',v:{az:2.4,el:.25,R:1.7,w:.3,t:0.5}},
+    lights:{ico:'🚨',what:'Фары с лучом света вперёд и красные стоп-сигналы сзади: при торможении вспыхивают ярче. Цвет фар — во вкладке ДЕТАЛИ.',v:{az:2.4,el:.25,R:1.7,w:.3,t:0.5}},
+    pitot:{ico:'📏',what:'Тонкая трубка Пито на носу — датчик скорости, как у самолёта.',v:{az:2.7,el:.2,R:1.5,w:.2,t:0.5}},
+    radome:{ico:'📡',what:'Обтекатель радара на хребте корпуса.',v:{az:2.2,el:.45,R:1.2,w:.2,t:0.35}},
+    airbrake:{ico:'🛬',what:'Щиток воздушного тормоза на спине: поднимается, когда корабль скользит и тормозит.',v:{az:.7,el:.4,R:1.3,w:.2,t:0.4}},
     glow:{ico:'💠',what:'Неоновая подсветка днища: корабль парит в ореоле цвета акцента.',v:{az:2.3,el:.22,R:2.2,w:.5,t:0.66}}
   }
 };
@@ -6075,7 +6207,7 @@ function hgFlip(A,W,H,out){
 }
 /* угловые скобки на 2D-иконке */
 function hgDrawBrackets(ctx,r,col){
-  return; /* v3.42: жёлтые рамки убраны */
+  return; /* v3.43: жёлтые рамки убраны */
   const [x0,y0,x1,y1]=r,L=Math.min(22,(x1-x0)*.32,(y1-y0)*.32);
   ctx.save();ctx.lineWidth=3.4;ctx.lineCap='square';ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=9;
   ctx.beginPath();
@@ -6086,7 +6218,7 @@ function hgDrawBrackets(ctx,r,col){
   ctx.stroke();ctx.restore();
 }
 
-/* ═══════════════ ГАРАЖ (v3.42): зал в стиле тюнинг-гаража вместо трассы ═══════════════
+/* ═══════════════ ГАРАЖ (v3.43): зал в стиле тюнинг-гаража вместо трассы ═══════════════
    Только геометрия + эмиссия (без новых источников света: не нагружает игру). Мир прячется на время просмотра. */
 const GAR={g:null,hid:[],on:false};
 function garageBuild(){
@@ -6285,7 +6417,7 @@ function hgFocus(snap){
   const fr=hgFrameOf(hgView(kind,id),kind==='skin'?HG_SHIPBOX:hgItemBox(kind,id));
   const Rs=kind==='skin'?HG_R:Math.max(fr.R*1.1,1.2);
   const w=HG.win,d=hgFitRegion(Rs,HG_FOV,w.h||innerHeight,w.rw||innerWidth*.6,w.rh||innerHeight*.5,.14);
-  /* v3.42: корабль виден целиком на любой вкладке; деталь задаёт только ракурс */
+  /* v3.43: корабль виден целиком на любой вкладке; деталь задаёт только ракурс */
   const frS=hgFrameOf(HG_SKINV,HG_SHIPBOX),dS=hgFitRegion(HG_R,HG_FOV,w.h||innerHeight,w.rw||innerWidth*.6,w.rh||innerHeight*.5,.14);
   HG.az0=HG.az+hgWrap(fr.az-HG.az);HG.el0=Math.max(.2,Math.min(fr.el,.5));HG.dist0=dS*1.08;HG.dFit=dS*1.08;HG.fx0=frS.L.slice();
   if(snap){HG.az=HG.az0;HG.el=HG.el0;HG.dist=HG.dist0;HG.fx=HG.fx0.slice();}
@@ -6319,7 +6451,7 @@ function hgLayout(force){
 const _hgv=new THREE.Vector3();
 function hgDeco(){
   const b=HG.brk,tag=$('hgTag');
-  const show=false; /* v3.42: рамки и подпись убраны */
+  const show=false; /* v3.43: рамки и подпись убраны */
   if(b)b.g.visible=false;
   if(!tag)return;
   if(!show){tag.classList.remove('on');return;}
@@ -6861,7 +6993,7 @@ function updateMenuChips(){
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
 
-/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.42) ═══════════════
+/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.43) ═══════════════
    Правила (см. MONETIZATION.md в репозитории): игрок всегда выбирает сам; реклама только за награду; без фальшивых таймеров;
    принудительная (interstitial) реклама ВЫКЛЮЧЕНА, пока не подключён настоящий провайдер.
    Провайдеры: window.HTAds {rewarded(placement)->Promise<bool>, interstitial()->Promise}, window.HTPay {buy(id)->Promise<bool>}.
@@ -6874,7 +7006,7 @@ const MON={
     dailyE:[120,200,300,500,800],dailyAdFrom:3,streak7:1500,shareE:500,
     inter:{minRuns:3,minSec:120,skipFirst:3}
   },
-  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,xp:0,parts:{},eq:{},tOwn:{},liv:-1,glw:-1,pBoxT:0,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
+  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,xp:0,parts:{},eq:{},tOwn:{},liv:-1,glw:-1,lmp:-1,pBoxT:0,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
   save(){LS.set('hl3_mon',MON.s);},
   live(){return !!(window.HTAds||window.HTPay);},
   revived:false
@@ -6951,7 +7083,7 @@ MON.share=function(){
   else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{toast('ТЕКСТ СКОПИРОВАН');done();},()=>toast(text));}catch(e){toast(text);}}
 };
 
-/* ——— расходники на забег (v3.42): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
+/* ——— расходники на забег (v3.43): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
 MON.CONS=[
   {k:'shield',n:'ЩИТ СТАРТА',d:'Щит с первой секунды',c:120,ic:'⬡'},
   {k:'magnet',n:'МАГНИТ СТАРТА',d:'Притягивает орбы в начале',c:100,ic:'◎'},
@@ -6987,7 +7119,7 @@ MON.applyCons=function(){
   buildHull();updateBonusRow();
 };
 
-/* ——— комплектующие корабля (v3.42): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
+/* ——— комплектующие корабля (v3.43): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
 MON.SLOTS=[{k:'engine',n:'ДВИГАТЕЛЬ',ic:'🔥',u:'форсаж расходуется медленнее',f:v=>'−'+Math.round(v*100)+'%'},
  {k:'core',n:'ЯДРО',ic:'◉',u:'бонусы длятся дольше',f:v=>'+'+Math.round(v*100)+'%'},
  {k:'wings',n:'КРЫЛЬЯ',ic:'⟁',u:'рывок перезаряжается быстрее',f:v=>'−'+v.toFixed(1)+' с'},
@@ -7026,14 +7158,16 @@ MON.renderParts=function(){
     credits-=R.cost;LS.set('hl3_credits',credits);S.parts[id]=1;S.eq[id.split(':')[0]]=id;MON.save();SFX.pickup&&SFX.pickup();toast('УСТАНОВЛЕНО: '+pName(id));MON.renderParts();updateMenuChips();});
 };
 
-/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.42); следы двигателя не трогаем ——— */
+/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.43); следы двигателя не трогаем ——— */
 MON.LIV=[{n:'АРКТИКА',h:0x6a8fb8,p:0x2d4560,c:250},{n:'ЛАВА',h:0x7a1d12,p:0x3a0a06,c:250},{n:'ЛЕС',h:0x1f5a3a,p:0x0e2c1c,c:250},
  {n:'ПЕСОК',h:0x9a7a45,p:0x4d3a1c,c:250},{n:'ГРАФИТ',h:0x2a2d33,p:0x111317,c:250},{n:'РОЗА',h:0x8a3a6a,p:0x44183a,c:250},
  {n:'ХРОМ',h:0xc9d2de,p:0x6c7886,pay:'99 ₽'},{n:'ГОЛОГРАММА',h:0x3a1a8e,p:0x1ac8e0,pay:'99 ₽'}];
 MON.GLW=[{n:'ЦИАН',c0:0x22e0ff,c:200},{n:'ИЗУМРУД',c0:0x3dffb5,c:200},{n:'ЗОЛОТО',c0:0xffd75e,c:200},{n:'МАГЕНТА',c0:0xff2d95,c:200},
  {n:'ЛАЙМ',c0:0xa3ff3d,c:200},{n:'ЛЁД',c0:0xffffff,c:200},{n:'ЗАКАТ',c0:0xff7a1a,pay:'99 ₽'},{n:'УЛЬТРАФИОЛЕТ',c0:0x7a5cff,pay:'99 ₽'}];
+MON.LMP=[{n:'ЛЁД',c0:0xcfe8ff,c:150},{n:'ЖЁЛТЫЕ',c0:0xffe27a,c:150},{n:'ЗЕЛЁНЫЕ',c0:0x7dffb0,c:150},{n:'ФИОЛЕТ',c0:0xb48cff,c:150},{n:'ОГНЕННЫЕ',c0:0xff9a4a,pay:'99 ₽'}];
 MON.applyTune=function(){
-  const L=MON.LIV[S.liv],Gw=MON.GLW[S.glw];
+  const L=MON.LIV[S.liv],Gw=MON.GLW[S.glw],Lm=MON.LMP[S.lmp];
+  {const c=Lm?Lm.c0:0xfff6e0;LAMPM.h.forEach(m=>m.color.set(c));(LAMPM.hm||[]).forEach(m=>m.color.set(c));}
   if(L){hullMat.color.set(L.h);paintMat.color.set(L.p);}
   if(Gw){const c=Gw.c0;accentMat.color.set(c);accentMat.emissive.set(c);if(shipTune&&shipTune.glow)shipTune.glow.material.color.set(c);
     hullMat.emissive.set(c);shipLight.color.set(c);if(shipGlow)shipGlow.material.color.set(c);
@@ -7045,11 +7179,11 @@ MON.tuneHTML=function(){
     arr.forEach((o,i)=>{const id=key+i,own=!!S.tOwn[id]||(!o.pay&&false);
       h+='<button class="sw'+(cur===i?' on':'')+'" data-tk="'+key+'" data-ti="'+i+'"><i style="background:'+hx(col(o))+'"></i><b>'+o.n+'</b><small>'+(S.tOwn[id]?(cur===i?'✓ надето':'надеть'):(o.pay?o.pay:o.c+' ⚡'))+'</small></button>';});
     return h+'</div>';};
-  return row('Окраска корпуса',MON.LIV,'liv',S.liv,o=>o.h)+row('Цвет подсветки',MON.GLW,'glw',S.glw,o=>o.c0);
+  return row('Окраска корпуса',MON.LIV,'liv',S.liv,o=>o.h)+row('Цвет подсветки',MON.GLW,'glw',S.glw,o=>o.c0)+row('Цвет фар',MON.LMP,'lmp',S.lmp,o=>o.c0);
 };
 MON.bindTune=function(el){
   el.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{
-    const key=b.dataset.tk,i=+b.dataset.ti,arr=key==='liv'?MON.LIV:MON.GLW,id=key+i;
+    const key=b.dataset.tk,i=+b.dataset.ti,arr=key==='liv'?MON.LIV:key==='lmp'?MON.LMP:MON.GLW,id=key+i;
     const put=()=>{S[key]=i;MON.save();try{applySkin(skinData.sel);}catch(e){}SFX.click();MON.renderParts();};
     if(i<0){S[key]=-1;MON.save();try{applySkin(skinData.sel);}catch(e){}SFX.click();MON.renderParts();return;}
     if(S.tOwn[id]){put();return;}
@@ -7060,7 +7194,7 @@ MON.bindTune=function(el){
   });
 };
 
-/* ——— ранг пилота (v3.42): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
+/* ——— ранг пилота (v3.43): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
 MON.rankOf=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/50))+1;
 MON.xpFor=r=>50*(r-1)*(r-1);
 MON.need={0:1,1:3,2:6}; /* ранг для покупки детали обычной / редкой / эпической напрямую */
