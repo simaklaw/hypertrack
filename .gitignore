@@ -1,3 +1,12 @@
 node_modules/
 .camtest_copy.html
 .tmp_*
+
+# android
+android/app/src/main/assets/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
