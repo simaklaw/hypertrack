@@ -1,17 +1,23 @@
-<!--HT344:HEADER · HYPERTRACK v3.44 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT345:HEADER · HYPERTRACK v3.45 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05020f">
+<meta name="description" content="ГИПЕРТРАССА · COSMIC ULTRA — космический раннер в браузере: управляй кораблём, собирай энергию, тюнингуй и прокачивай.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ГИПЕРТРАССА · COSMIC ULTRA">
+<meta property="og:description" content="Космический раннер на Three.js: гиперскорость, форсаж, тюнинг корабля, новые локации.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305020f'/%3E%3Cpath d='M32 8 46 52 32 44 18 52Z' fill='%2322e0ff'/%3E%3Cpath d='M32 8 38 30 32 26 26 30Z' fill='%23ff2d95'/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.44</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.45</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --void:#05020f; --deep:#0b0522; --surface:rgba(24,12,52,.86); --surface2:rgba(38,19,78,.72);
@@ -20,7 +26,7 @@
   --red:#ff3355; --green:#3dffb5; --gold:#ffd75e; --ice:#9fd8ff;
   --text:#f2edff; --dim:#a79ddb; --dim2:#6f66a0;
   --disp:'Russo One',system-ui,'Segoe UI',sans-serif;
-  --body:'Chakra Petch',system-ui,'Segoe UI',Roboto,sans-serif;
+  --body:'Exo 2',system-ui,'Segoe UI',Roboto,sans-serif;
   --mono:ui-monospace,'SF Mono',Consolas,monospace;
   --sab:env(safe-area-inset-bottom,0px); --sat:env(safe-area-inset-top,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
@@ -701,7 +707,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.44</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.45</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -841,6 +847,7 @@ body[data-tab="hangar"] #hgView{display:block}
 /* Three.js loader with CDN fallback */
 (function(){
   var srcs=[
+    'vendor/three.r128.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
     'https://unpkg.com/three@0.128.0/build/three.min.js',
     'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
@@ -3855,7 +3862,7 @@ function animateWorld(t,dt){
 
 
 /* ═══════════════ SHIP ═══════════════ */
-/* ═══ ДЕТАЛИЗАЦИЯ КОРПУСА (v3.44): процедурные панели, швы, болты, царапины, лёгкий рельеф ═══
+/* ═══ ДЕТАЛИЗАЦИЯ КОРПУСА (v3.45): процедурные панели, швы, болты, царапины, лёгкий рельеф ═══
    Считается в шейдере по координатам модели — не зависит от UV и не требует больших текстур. */
 const SHIPDET={u:{uDetail:{value:1}}};
 function shipDetail(mat,key,seam,bolt){
@@ -4502,7 +4509,7 @@ function buildPools(){
     m.visible=false;scene.add(m);world.sideRocks.push(m);
   }
 
-  /* ═══ ЗАБРОШЕННАЯ ОРБИТАЛЬНАЯ ВЕРФЬ (v3.44): фоновые конструкции вдоль трассы, без коллизий ═══
+  /* ═══ ЗАБРОШЕННАЯ ОРБИТАЛЬНАЯ ВЕРФЬ (v3.45): фоновые конструкции вдоль трассы, без коллизий ═══
      Каждая конструкция — один слитый меш + один меш огней (всего ~2 вызова отрисовки на конструкцию). */
   {
     const mergeParts=parts=>{
@@ -5759,7 +5766,7 @@ function collisions(){
       }
     }
   }
-  const magRr=(G.magnet>0?14:2.6)+Math.min(5,G.effSpeed*.05); /* радиус магнита растёт со скоростью (v3.44) */
+  const magRr=(G.magnet>0?14:2.6)+Math.min(5,G.effSpeed*.05); /* радиус магнита растёт со скоростью (v3.45) */
   const magR=G.magnet>0?magRr*magRr:(G.boosting?22:7); /* без бонуса «Магнит» орбы почти не притягиваются (радиус ~2.6 м) */
   for(const o of orbs){
     if(!o.active)continue;
@@ -5770,7 +5777,7 @@ function collisions(){
     const pz0=(o.pz===undefined||Math.abs(p.z-o.pz)>14)?p.z:o.pz;
     const dx=p.x-sx,dy=p.y-sy,dz=p.z,d2=dx*dx+dy*dy+dz*dz;
     if(d2<magR&&d2>1){const k=G.magnet>0?.5:.13;p.x-=dx*k;if(G.magnet<=0)p.z-=dz*k*.8;o.mOff=Math.max(.3-o.baseY,Math.min(1.2,(o.mOff||0)-dy*k));p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+o.mOff;} /*HT328:MAG*/
-    /* v3.44: проверка по отрезку пути орба за шаг — на любой скорости ближайшая точка к кораблю засчитывается */
+    /* v3.45: проверка по отрезку пути орба за шаг — на любой скорости ближайшая точка к кораблю засчитывается */
     let swept=false;
     {const ax=(o.px===undefined?p.x:o.px)-sx,ay=(o.py===undefined?p.y:o.py)-sy,az=pz0,bx=p.x-sx,by=p.y-sy,bz=p.z;
      const ex=bx-ax,ey=by-ay,ez=bz-az,L=ex*ex+ey*ey+ez*ez;
@@ -5806,7 +5813,7 @@ function runSim(dt){
   const slowK=G.slow>0?.52:1;
   G.speed=Math.min(D.max,D.base+G.dist*(D.max-D.base)/2700);
   if(G.boosting){G.boost-=27*dt*(1-PMOD('engine'));if(G.boost<=0){G.boost=0;G.boosting=false;SFX.boostOff();}}
-  /* v3.44: форсаж и замедление включаются/выключаются плавно (раньше скорость менялась скачком) */
+  /* v3.45: форсаж и замедление включаются/выключаются плавно (раньше скорость менялась скачком) */
   G.bk=G.bk===undefined?1:G.bk;G.sk=G.sk===undefined?1:G.sk;
   G.bk+=((G.boosting?1.52:1)-G.bk)*Math.min(1,dt*(G.boosting?5:2.2));
   G.sk+=(slowK-G.sk)*Math.min(1,dt*4);
@@ -6211,7 +6218,7 @@ function hgFlip(A,W,H,out){
 }
 /* угловые скобки на 2D-иконке */
 function hgDrawBrackets(ctx,r,col){
-  return; /* v3.44: жёлтые рамки убраны */
+  return; /* v3.45: жёлтые рамки убраны */
   const [x0,y0,x1,y1]=r,L=Math.min(22,(x1-x0)*.32,(y1-y0)*.32);
   ctx.save();ctx.lineWidth=3.4;ctx.lineCap='square';ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=9;
   ctx.beginPath();
@@ -6222,7 +6229,7 @@ function hgDrawBrackets(ctx,r,col){
   ctx.stroke();ctx.restore();
 }
 
-/* ═══════════════ ГАРАЖ (v3.44): зал в стиле тюнинг-гаража вместо трассы ═══════════════
+/* ═══════════════ ГАРАЖ (v3.45): зал в стиле тюнинг-гаража вместо трассы ═══════════════
    Только геометрия + эмиссия (без новых источников света: не нагружает игру). Мир прячется на время просмотра. */
 const GAR={g:null,hid:[],on:false};
 function garageBuild(){
@@ -6421,7 +6428,7 @@ function hgFocus(snap){
   const fr=hgFrameOf(hgView(kind,id),kind==='skin'?HG_SHIPBOX:hgItemBox(kind,id));
   const Rs=kind==='skin'?HG_R:Math.max(fr.R*1.1,1.2);
   const w=HG.win,d=hgFitRegion(Rs,HG_FOV,w.h||innerHeight,w.rw||innerWidth*.6,w.rh||innerHeight*.5,.14);
-  /* v3.44: корабль виден целиком на любой вкладке; деталь задаёт только ракурс */
+  /* v3.45: корабль виден целиком на любой вкладке; деталь задаёт только ракурс */
   const frS=hgFrameOf(HG_SKINV,HG_SHIPBOX),dS=hgFitRegion(HG_R,HG_FOV,w.h||innerHeight,w.rw||innerWidth*.6,w.rh||innerHeight*.5,.14);
   HG.az0=HG.az+hgWrap(fr.az-HG.az);HG.el0=Math.max(.2,Math.min(fr.el,.5));HG.dist0=dS*1.08;HG.dFit=dS*1.08;HG.fx0=frS.L.slice();
   if(snap){HG.az=HG.az0;HG.el=HG.el0;HG.dist=HG.dist0;HG.fx=HG.fx0.slice();}
@@ -6455,7 +6462,7 @@ function hgLayout(force){
 const _hgv=new THREE.Vector3();
 function hgDeco(){
   const b=HG.brk,tag=$('hgTag');
-  const show=false; /* v3.44: рамки и подпись убраны */
+  const show=false; /* v3.45: рамки и подпись убраны */
   if(b)b.g.visible=false;
   if(!tag)return;
   if(!show){tag.classList.remove('on');return;}
@@ -6997,7 +7004,7 @@ function updateMenuChips(){
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
 
-/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.44) ═══════════════
+/* ═══════════════ МОНЕТИЗАЦИЯ: магазин, реклама, награды (v3.45) ═══════════════
    Правила (см. MONETIZATION.md в репозитории): игрок всегда выбирает сам; реклама только за награду; без фальшивых таймеров;
    принудительная (interstitial) реклама ВЫКЛЮЧЕНА, пока не подключён настоящий провайдер.
    Провайдеры: window.HTAds {rewarded(placement)->Promise<bool>, interstitial()->Promise}, window.HTPay {buy(id)->Promise<bool>}.
@@ -7087,7 +7094,7 @@ MON.share=function(){
   else{try{navigator.clipboard.writeText(text+' '+url).then(()=>{toast('ТЕКСТ СКОПИРОВАН');done();},()=>toast(text));}catch(e){toast(text);}}
 };
 
-/* ——— расходники на забег (v3.44): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
+/* ——— расходники на забег (v3.45): тратим ⚡ или берём за ролик; выбранные срабатывают на старте ——— */
 MON.CONS=[
   {k:'shield',n:'ЩИТ СТАРТА',d:'Щит с первой секунды',c:120,ic:'⬡'},
   {k:'magnet',n:'МАГНИТ СТАРТА',d:'Притягивает орбы в начале',c:100,ic:'◎'},
@@ -7123,7 +7130,7 @@ MON.applyCons=function(){
   buildHull();updateBonusRow();
 };
 
-/* ——— комплектующие корабля (v3.44): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
+/* ——— комплектующие корабля (v3.45): 4 слота × 3 редкости; покупка напрямую за ⚡ или контейнер (шансы показаны) ——— */
 MON.SLOTS=[{k:'engine',n:'ДВИГАТЕЛЬ',ic:'🔥',u:'форсаж расходуется медленнее',f:v=>'−'+Math.round(v*100)+'%'},
  {k:'core',n:'ЯДРО',ic:'◉',u:'бонусы длятся дольше',f:v=>'+'+Math.round(v*100)+'%'},
  {k:'wings',n:'КРЫЛЬЯ',ic:'⟁',u:'рывок перезаряжается быстрее',f:v=>'−'+v.toFixed(1)+' с'},
@@ -7162,7 +7169,7 @@ MON.renderParts=function(){
     credits-=R.cost;LS.set('hl3_credits',credits);S.parts[id]=1;S.eq[id.split(':')[0]]=id;MON.save();SFX.pickup&&SFX.pickup();toast('УСТАНОВЛЕНО: '+pName(id));MON.renderParts();updateMenuChips();});
 };
 
-/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.44); следы двигателя не трогаем ——— */
+/* ——— тюнинг: окраска корпуса и цвет подсветки (v3.45); следы двигателя не трогаем ——— */
 MON.LIV=[{n:'АРКТИКА',h:0x6a8fb8,p:0x2d4560,c:250},{n:'ЛАВА',h:0x7a1d12,p:0x3a0a06,c:250},{n:'ЛЕС',h:0x1f5a3a,p:0x0e2c1c,c:250},
  {n:'ПЕСОК',h:0x9a7a45,p:0x4d3a1c,c:250},{n:'ГРАФИТ',h:0x2a2d33,p:0x111317,c:250},{n:'РОЗА',h:0x8a3a6a,p:0x44183a,c:250},
  {n:'ХРОМ',h:0xc9d2de,p:0x6c7886,pay:'99 ₽'},{n:'ГОЛОГРАММА',h:0x3a1a8e,p:0x1ac8e0,pay:'99 ₽'}];
@@ -7198,7 +7205,7 @@ MON.bindTune=function(el){
   });
 };
 
-/* ——— ранг пилота (v3.44): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
+/* ——— ранг пилота (v3.45): опыт за забеги, награды за ранги, ранги открывают редкие и эпические детали ——— */
 MON.rankOf=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/50))+1;
 MON.xpFor=r=>50*(r-1)*(r-1);
 MON.need={0:1,1:3,2:6}; /* ранг для покупки детали обычной / редкой / эпической напрямую */

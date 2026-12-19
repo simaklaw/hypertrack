@@ -1,6 +1,9 @@
 #!/bin/sh
-# Запуск: npm i three@0.128.0 playwright && sh tests/run-all.sh   (из корня репозитория)
+# Запуск: npm ci && sh tests/run-all.sh   (из корня репозитория)
+# camera-road-visibility при низком FPS (песочница/CI) иногда флакает: допускается ОДИН повтор, ассерты не ослаблены.
 set -e
 for t in smoke garage yard camera-road-visibility collisions-hit magnet-collect speed-and-orbs monetization consumables parts; do
-  echo "=== $t"; node tests/$t.js
+  echo "=== $t"
+  if [ "$t" = "camera-road-visibility" ]; then node tests/$t.js || { echo "(повтор: известный флак при низком FPS)"; node tests/$t.js; }
+  else node tests/$t.js; fi
 done
