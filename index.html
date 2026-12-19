@@ -1,4 +1,4 @@
-<!--HT346:HEADER · HYPERTRACK v3.49 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT346:HEADER · HYPERTRACK v3.50 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.49</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.50</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
@@ -707,7 +707,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.49</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.50</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -782,7 +782,12 @@ body[data-tab="hangar"] #hgView{display:block}
         <button data-l="mars">МАРС</button><button data-l="asteroid">АСТЕРОИДЫ</button>
       </div>
       <div class="segLbl">Звук</div>
-      <div class="seg"><button id="btnMuteM">ЗВУК: ВКЛ</button></div>
+      <div class="seg"><button id="btnMuteM">ЗВУК: ВКЛ</button><button id="btnVibM">ВИБРАЦИЯ: ВКЛ</button><button id="btnFpsM">FPS: ВЫКЛ</button></div>
+      <div class="segLbl">Резервная копия прогресса</div>
+      <div class="fineprint" style="margin-top:0">Прогресс хранится в браузере и пропадёт, если очистить данные или открыть игру с другого адреса. «Экспорт» — скопировать код, «Импорт» — вставить код и восстановить.</div>
+      <textarea id="bkTxt" rows="3" spellcheck="false" placeholder="Код прогресса" style="width:100%;margin-top:8px;background:rgba(8,6,24,.6);color:#cfe;border:1px solid rgba(139,92,246,.4);border-radius:6px;font:11px var(--mono);padding:8px"></textarea>
+      <div class="seg" style="margin-top:8px"><button id="btnBkExp">ЭКСПОРТ</button><button id="btnBkImp">ИМПОРТ</button></div>
+      <div class="fineprint" id="bkMsg"></div>
       <div class="segLbl">Управление</div>
       <div id="legend">
         <div><kbd>◀</kbd><kbd>▶</kbd>/<kbd>A</kbd><kbd>D</kbd> — манёвр</div>
@@ -885,7 +890,8 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COARSE=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
 if(COARSE)document.body.classList.add('touch');
-const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+let vibOn=LS.get('hl3_vib',true);
+const vib=ms=>{if(!vibOn)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* seeded RNG для генерации трассы (трасса дня) */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
@@ -6105,6 +6111,34 @@ bindBtn('btnAgain',startRun);bindBtn('btnRestartP',startRun);
 bindBtn('btnResume',doResume);bindBtn('btnMenuP',toMenu);bindBtn('btnMenuO',toMenu);bindBtn('btnPause',doPause);
 $('btnMute').addEventListener('click',()=>{ensureAudio();setMute(!muted);SFX.click();});
 $('btnMuteM').addEventListener('click',()=>{ensureAudio();setMute(!muted);SFX.click();});
+/* v3.50: вибрация вкл/выкл, счётчик FPS для замеров на телефоне, резервная копия прогресса */
+(function(){
+  const bv=$('btnVibM'),bf=$('btnFpsM');
+  const upV=()=>{bv.textContent='ВИБРАЦИЯ: '+(vibOn?'ВКЛ':'ВЫКЛ');};upV();
+  bv.addEventListener('click',()=>{vibOn=!vibOn;LS.set('hl3_vib',vibOn);upV();SFX.click();if(vibOn)vib(30);});
+  let fpsOn=LS.get('hl3_fps',false),pf=null,fc=0,ft=performance.now(),acc=0;
+  const mk=()=>{if(pf)return;pf=document.createElement('div');pf.style.cssText='position:fixed;left:6px;top:calc(6px + var(--sat,0px));z-index:60;font:700 10px monospace;color:#7fffd4;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(pf);};
+  const upF=()=>{bf.textContent='FPS: '+(fpsOn?'ВКЛ':'ВЫКЛ');if(!fpsOn&&pf){pf.remove();pf=null;}};upF();
+  bf.addEventListener('click',()=>{fpsOn=!fpsOn;LS.set('hl3_fps',fpsOn);upF();SFX.click();});
+  (function tick(){requestAnimationFrame(tick);if(!fpsOn)return;mk();fc++;const n=performance.now();
+    if(n-ft>=500){const f=fc*1000/(n-ft);fc=0;ft=n;
+      pf.textContent=f.toFixed(0)+' fps · '+(1000/Math.max(1,f)).toFixed(0)+' мс\nкачество: '+quality+(qualMode==='auto'?' (авто)':'')+' · ×'+renderer.getPixelRatio().toFixed(2)+'\nрежим: '+G.mode;}})();
+  const tx=$('bkTxt'),msg=$('bkMsg');
+  $('btnBkExp').addEventListener('click',()=>{SFX.click();
+    try{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('hl3_')===0)o[k]=localStorage.getItem(k);}
+      tx.value='HT1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));tx.focus();tx.select();
+      let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      msg.textContent=ok?'Код скопирован. Сохраните его в заметках.':'Код выделен — скопируйте вручную и сохраните в заметках.';
+      try{navigator.clipboard&&navigator.clipboard.writeText(tx.value).then(()=>{msg.textContent='Код скопирован. Сохраните его в заметках.';},()=>{});}catch(e){}
+    }catch(e){msg.textContent='Не удалось собрать код.';}});
+  $('btnBkImp').addEventListener('click',()=>{SFX.click();
+    try{const t=tx.value.trim();if(t.indexOf('HT1:')!==0||t.length>400000)throw 0;
+      const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));let n=0;
+      if(!o||typeof o!=='object')throw 0;
+      for(const k in o){if(k.indexOf('hl3_')===0&&typeof o[k]==='string'&&o[k].length<200000){localStorage.setItem(k,o[k]);n++;}}
+      if(!n)throw 0;msg.textContent='Восстановлено записей: '+n+'. Перезапуск…';setTimeout(()=>location.reload(),900);
+    }catch(e){msg.textContent='Код не подходит. Нужен код, полученный через «Экспорт».';}});
+})();
 function showTab(tn){
   document.querySelectorAll('#mTabs button').forEach(x=>x.classList.toggle('act',x.dataset.t===tn));
   document.querySelectorAll('.mtab').forEach(x=>x.classList.toggle('act',x.dataset.t===tn));

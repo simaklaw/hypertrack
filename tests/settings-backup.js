@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+(async()=>{
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true});const p=await ctx.newPage();const errs=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/shader error|TypeError|ReferenceError/.test(m.text()))errs.push(m.text().slice(0,300))});
+await p.route(/three(\.min)?\.js|three@|r128/,r=>r.fulfill({path:path.resolve('node_modules/three/build/three.min.js'),contentType:'application/javascript'}));
+const url='file://'+path.resolve(process.argv[2]||'index.html');
+await p.addInitScript(()=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('hl3_credits','4321');localStorage.setItem('hl3_upg','{"tank":2}');sessionStorage.setItem('seeded','1');}});
+await p.goto(url);await p.waitForTimeout(5000);
+await p.click('button[data-t="set"]');
+await p.click('#btnFpsM');await p.waitForTimeout(1500);
+const fps=await p.evaluate(()=>/fps/.test(document.body.innerText));
+await p.click('#btnVibM');const vib=await p.evaluate(()=>document.getElementById('btnVibM').textContent);
+await p.click('#btnBkExp');const code=await p.inputValue('#bkTxt');
+await p.evaluate(()=>{localStorage.setItem('hl3_credits','1');localStorage.setItem('hl3_upg','{}');});
+await p.fill('#bkTxt',code);await p.click('#btnBkImp');await p.waitForTimeout(2500);await p.waitForTimeout(4000);
+const r=await p.evaluate(()=>({c:localStorage.getItem('hl3_credits'),u:localStorage.getItem('hl3_upg')}));
+await p.click('button[data-t="set"]');await p.fill('#bkTxt','мусор');await p.click('#btnBkImp');
+const bad=await p.inputValue('#bkTxt');const msg=await p.textContent('#bkMsg');
+console.log(JSON.stringify({fps,vib,code:code.slice(0,6),r,msg}),errs.join('|')||'NO ERRORS');
+const ok=!errs.length&&fps&&vib.includes('ВЫКЛ')&&code.startsWith('HT1:')&&r.c==='4321'&&r.u==='{"tank":2}'&&/не подходит/.test(msg);
+console.log(ok?'OK: settings-backup':'FAIL: settings-backup');if(!ok)process.exitCode=1;await b.close();})();
