@@ -1,4 +1,4 @@
-<!--HT346:HEADER · HYPERTRACK v3.46 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT346:HEADER · HYPERTRACK v3.47 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.46</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.47</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
@@ -707,7 +707,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.46</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.47</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -774,6 +774,11 @@ body[data-tab="hangar"] #hgView{display:block}
       <div class="seg" id="qualSeg">
         <button data-q="auto" class="act">АВТО</button><button data-q="high">УЛЬТРА</button>
         <button data-q="med">ВЫСОКО</button><button data-q="low">БЫСТРО</button>
+      </div>
+      <div class="segLbl">Старт с локации (тренировка, без рекордов)</div>
+      <div class="seg" id="locSeg">
+        <button data-l="auto" class="act">АВТО</button><button data-l="yard">ВЕРФЬ</button><button data-l="ocean">ОКЕАН</button>
+        <button data-l="mars">МАРС</button><button data-l="asteroid">АСТЕРОИДЫ</button>
       </div>
       <div class="segLbl">Звук</div>
       <div class="seg"><button id="btnMuteM">ЗВУК: ВКЛ</button></div>
@@ -5140,7 +5145,13 @@ function resetRun(){
   shieldMesh.visible=false;shipShadow.visible=true;if(shipGlow)shipGlow.visible=true;shipLight.intensity=1.6;
   setTheme(0,true);buildHull();refreshHUD(true);updateMissionChip();updateBonusRow();
 }
+const LOCSEC={ocean:2,yard:3,mars:4,asteroid:6};
+let startLoc=LS.get('hl3_loc','auto');if(!LOCSEC[startLoc])startLoc='auto';
+let previewRun=false;
 function startRun(){ensureAudio();engineOn();setMode('count');resetRun(); /*HT328:B6*/
+  previewRun=false;
+  if(startLoc!=='auto'&&!dailyRun&&LOCSEC[startLoc]){const k=LOCSEC[startLoc];previewRun=true;G.bossSkip=-TRK.secStart(k);G.sector=k;G.best=0;
+    setTheme(themeFor(startLoc,k),true);applyBiome(startLoc);}
   try{MON.applyCons();}catch(e){}
   $('cdNum').textContent='3';$('cdNum').classList.remove('tick');void $('cdNum').offsetWidth;$('cdNum').classList.add('tick');}
 function doPause(){if(G.mode!=='run'&&G.mode!=='count')return;bankCoins();setMode('pause');
@@ -5210,7 +5221,7 @@ function die(){
 function gameOver(){if(MON.canRevive()){MON.offerRevive();return;}gameOverReal();}
 function gameOverReal(){
   const sc=Math.floor(G.score),key=bestKey(),prev=bests[key]||0,isRec=sc>prev;
-  if(isRec){bests[key]=sc;LS.set('hl3_bests',bests);if(!dailyRun)TOT.recs++;}
+  if(isRec&&!previewRun){bests[key]=sc;LS.set('hl3_bests',bests);if(!dailyRun)TOT.recs++;}
   const earn=Math.floor(sc/140)+G.coins;
   credits+=Math.floor(sc/140)+0*earn;LS.set('hl3_credits',credits);bankCoins();
   TOT.orbs+=G.orbsGot;TOT.clean+=G.clean;TOT.near+=G.near;TOT.boosts+=G.boostCount;
@@ -6053,6 +6064,10 @@ document.querySelectorAll('#diffSeg button').forEach(b=>b.addEventListener('clic
   document.querySelectorAll('#diffSeg button').forEach(x=>x.classList.toggle('act',x===b));
   $('diffDesc').textContent=DIFFS[diffKey].desc;updateMenuChips();resetRun();
 }));
+document.querySelectorAll('#locSeg button').forEach(b=>{
+  b.classList.toggle('act',b.dataset.l===startLoc);
+  b.addEventListener('click',()=>{ensureAudio();SFX.click();startLoc=b.dataset.l;LS.set('hl3_loc',startLoc);
+    document.querySelectorAll('#locSeg button').forEach(x=>x.classList.toggle('act',x===b));});});
 document.querySelectorAll('#qualSeg button').forEach(b=>b.addEventListener('click',()=>{
   ensureAudio();SFX.click();qualMode=b.dataset.q;LS.set('hl3_qual',qualMode);qFlips=0;fpsStable=0;
   document.querySelectorAll('#qualSeg button').forEach(x=>x.classList.toggle('act',x===b));
