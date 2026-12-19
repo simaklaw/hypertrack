@@ -1,4 +1,4 @@
-<!--HT346:HEADER · HYPERTRACK v3.50 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT346:HEADER · HYPERTRACK v3.51 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.50</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.51</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
@@ -707,7 +707,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.50</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.51</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -767,6 +767,8 @@ body[data-tab="hangar"] #hgView{display:block}
     <section class="mtab" data-t="parts"><div id="monParts"></div></section>
     <section class="mtab" data-t="shop"><div id="monShop"></div></section>
     <section class="mtab" data-t="ach">
+      <div class="segLbl">Статистика пилота</div>
+      <div id="statBox" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
       <div class="segLbl">Достижения</div>
       <div id="achList"></div>
     </section>
@@ -5159,7 +5161,7 @@ function resetRun(){
     bt:0,btCd:0,hitstop:0,dashCd:0,ghost:0,lastDir:1,dashCount:0,fovKick:0,
     bossSkip:0,bossKills:0,bossSeen:{},coinF:0,coins:0,banked:0,regenC:0});
   if($('coinNow'))$('coinNow').textContent='0';
-  G.best=bests[bestKey()]||0;orbStreak=0;ringHinted=false;rollMissions(); /*HT328:B5*/
+  G.best=bests[bestKey()]||0;orbStreak=0;ringHinted=false;tutI=0;rollMissions(); /*HT328:B5*/
   obstacles.forEach(o=>{o.active=false;o.g.visible=false;});
   orbs.forEach(o=>{o.active=false;o.g.visible=false;});
   pickups.forEach(p=>{p.active=false;p.g.visible=false;});
@@ -5892,7 +5894,15 @@ function collisions(){
     }
   }
 }
+/* v3.50: обучение — подсказки только в первых двух забегах (ТЕСТ/трасса дня не считаются) */
+const TUT=[[25,'СВАЙП ◀ ▶ — СМЕНА ПОЛОСЫ'],[110,'СВАЙП ▲ — ПРЫЖОК · ▼ — ПОДКАТ'],[230,'⇆ РЫВОК — ПРОСКОЧИТЬ ПРЕПЯТСТВИЕ'],[360,'ФОРСАЖ — КНОПКА СПРАВА, КОГДА ШКАЛА ПОЛНА']];
+let tutI=0;
+function tutTick(){
+  if(TOT.runs>=2||dailyRun||previewRun){return;}
+  if(tutI<TUT.length&&G.dist>=TUT[tutI][0]){toast(TUT[tutI][1]);tutI++;}
+}
 function runSim(dt){
+  tutTick();
   const D=DIFFS[diffKey];
   const slowK=G.slow>0?.52:1;
   G.speed=Math.min(D.max,D.base+G.dist*(D.max-D.base)/2700);
@@ -6145,7 +6155,15 @@ function showTab(tn){
   document.body.dataset.tab=(tn==='parts'?'hangar':tn);HG.mode();if(tn==='shop'&&MON.render)MON.render();if(tn==='parts'&&MON.renderParts)MON.renderParts();
 }
 document.querySelectorAll('#mTabs button').forEach(b=>b.addEventListener('click',()=>{ensureAudio();SFX.click();showTab(b.dataset.t);}));
+function buildStats(){
+  const el=$('statBox');if(!el)return;
+  const best=Math.max(0,...Object.values(bests).filter(v=>typeof v==='number'));
+  const rows=[['Забегов',TOT.runs],['Лучший счёт',best],['Всего пролетено, м',TOT.dist],['Орбов собрано',TOT.orbs],['Дредноутов уничтожено',TOT.bosses],
+    ['Рекордов поставлено',TOT.recs],['Чистых манёвров',TOT.clean],['На волоске (near-miss)',TOT.near],['Форсажей',TOT.boosts]];
+  el.innerHTML=rows.map(r=>'<div class="achrow"><div class="at"><b>'+r[0]+'</b></div><div class="ar" style="color:var(--gold)">'+fmt(r[1]||0)+'</div></div>').join('');
+}
 function buildAchList(){
+  buildStats();
   $('achList').innerHTML=ACHS.map(a=>{const d=!!achs[a.id];
     return '<div class="achrow'+(d?' done':'')+'"><div class="ai">'+a.ico+'</div><div class="at"><b>'+a.n+'</b><span>'+a.d+'</span></div><div class="ar">'+(d?'✓':'+'+a.rw+'⚡')+'</div></div>';}).join('');
 }
