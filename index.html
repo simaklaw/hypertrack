@@ -1,4 +1,4 @@
-<!--HT346:HEADER · HYPERTRACK v3.48 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
+<!--HT346:HEADER · HYPERTRACK v3.49 · merge of v3.24 + B-fixes (v3.25–3.28) · Three.js r128/WebGL preserved-->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ГИПЕРТРАССА · COSMIC ULTRA v3.48</title>
+<title>ГИПЕРТРАССА · COSMIC ULTRA v3.49</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
@@ -707,7 +707,7 @@ body[data-tab="hangar"] #hgView{display:block}
 
 <div class="overlay" id="menu"><div class="mpanel">
   <div class="mhead">
-    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.48</div>
+    <div class="eyebrow">НЕОНОВЫЙ РАННЕР · COSMIC ULTRA v3.49</div>
     <h1 class="title">ГИПЕРТРАССА</h1>
     <div class="subtitle">HYPERLANE // 2087</div>
     <div class="chiprow">
@@ -715,6 +715,7 @@ body[data-tab="hangar"] #hgView{display:block}
       <div class="chip cyan" id="creditChip">⚡ 0</div>
       <div class="chip violet" id="achChip">★ 0/13</div>
       <div class="chip" id="rankChip">РАНГ 1</div>
+      <div class="chip" id="goalChip" style="display:none"></div>
     </div>
   </div>
   <nav class="mtabs" id="mTabs">
@@ -7081,7 +7082,7 @@ function updateMenuChips(){
   $('creditChip').textContent='⚡ '+fmt(credits);if($('hangBal'))$('hangBal').textContent=fmt(credits);
   const n=ACHS.filter(a=>achs[a.id]).length;
   $('achChip').textContent='★ '+n+'/'+ACHS.length;buildAchList();
-  try{MON.renderCons();MON.rankChip();}catch(e){}
+  try{MON.renderCons();MON.rankChip();MON.goalChip();}catch(e){}
   $('btnDaily').textContent='ТРАССА ДНЯ · '+fmt(bests['D'+todayKey()+'_'+diffKey]||0);
 }
 
@@ -7098,7 +7099,7 @@ const MON={
     dailyE:[120,200,300,500,800],dailyAdFrom:3,streak7:1500,shareE:500,
     inter:{minRuns:3,minSec:120,skipFirst:3}
   },
-  s:Object.assign({noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,xp:0,parts:{},eq:{},tOwn:{},liv:-1,glw:-1,lmp:-1,pBoxT:0,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
+  s:Object.assign({wk:null,back:0,seen:'',dealDay:'',dealGot:false,noAds:false,starter:false,first:0,day:'',claimed:0,streak:0,lastDay:'',boxT:0,revDay:'',revN:0,runs:0,interT:0,interN:0,shared:false,xp:0,parts:{},eq:{},tOwn:{},liv:-1,glw:-1,lmp:-1,pBoxT:0,inv:{},sel:{},cAd:{d:'',n:{}}},LS.get('hl3_mon',{})),
   save(){LS.set('hl3_mon',MON.s);},
   live(){return !!(window.HTAds||window.HTPay);},
   revived:false
@@ -7300,6 +7301,21 @@ MON.rankChip=function(){const c=$('rankChip');if(!c)return;const r=MON.rankOf(S.
 /* ——— нехватка энергии: одно мягкое предложение за сессию ——— */
 let lowShown=false;
 MON.low=function(){if(lowShown||G.mode!=='menu')return;lowShown=true;setTimeout(()=>toast('НЕ ХВАТАЕТ? ЗАГЛЯНИ В МАГАЗИН — ЕСТЬ БЕСПЛАТНЫЕ НАГРАДЫ'),1700);};
+/* ——— v3.49: удержание — недельный марафон, возвращение, предложение дня, цель ——— */
+const dd=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
+function monday(){const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+MON.WK=[{k:'dist',n:'Пролететь',u:'м',t:6000,e:300},{k:'orbs',n:'Собрать орбов',u:'',t:300,e:300},{k:'bosses',n:'Уничтожить дредноутов',u:'',t:2,e:500}];
+function wkState(){const m=monday();
+  if(!S.wk||S.wk.id!==m){S.wk={id:m,base:{dist:TOT.dist||0,orbs:TOT.orbs||0,bosses:TOT.bosses||0},got:[0,0,0],bonus:0};MON.save();}
+  return S.wk;}
+const wkProg=(w,g)=>Math.max(0,Math.min(g.t,Math.floor((TOT[g.k]||0)-(w.base[g.k]||0))));
+(function(){const d=dayKey();if(S.seen&&S.seen!==d){const gap=dd(d,S.seen);if(gap>=2){S.back=Math.min(600,150*gap);}}
+  if(S.seen!==d){S.seen=d;}MON.save();})();
+MON.dealItem=function(){const d=dayKey();let h=0;for(let i=0;i<d.length;i++)h=(Math.imul(h,31)+d.charCodeAt(i))|0;return MON.CONS[Math.abs(h)%MON.CONS.length];};
+MON.goalChip=function(){const c=$('goalChip');if(!c)return;let best=null;
+  UPGS.forEach(u=>{const l=upg[u.k]||0;if(l>=u.max)return;const cost=u.costs[l];if(!best||cost<best.cost)best={n:u.n,cost:cost,l:l+1};});
+  if(!best){c.style.display='none';return;}
+  c.style.display='';c.textContent=credits>=best.cost?'✓ МОЖНО: '+best.n+' ур.'+best.l:'ЦЕЛЬ: '+best.n+' ур.'+best.l+' · '+fmt(credits)+'/'+fmt(best.cost)+' ⚡';};
 /* ——— магазин ——— */
 const boxPick=()=>{let r=Math.random(),a=0;for(const [v,p] of CF.box){a+=p;if(r<a)return v;}return CF.box[0][0];};
 const left=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.ceil(ms%36e5/6e4);return h?h+'ч '+m+'м':m+'м';};
@@ -7318,6 +7334,16 @@ MON.render=function(){
   h+='</div></div>';
   h+='<div class="msCard"><div class="msT">БЕСПЛАТНЫЙ КОНТЕЙНЕР</div><div class="msD">Случайно 60 / 150 / 400 / 1000 ⚡ — шансы 55% / 30% / 12% / 3%. Раз в '+CF.boxHours+' ч.</div>'+
      '<button class="bigbtn msBtn" id="msBox" '+(boxLeft>0?'disabled':'')+'>'+(boxLeft>0?'ЧЕРЕЗ '+left(boxLeft):'ОТКРЫТЬ · РОЛИК')+'</button></div>';
+  {const w=wkState();let all=w.got.every(x=>x);
+    h+='<div class="msCard"><div class="msT">НЕДЕЛЬНЫЙ МАРАФОН · обновится в понедельник</div>';
+    MON.WK.forEach((g,i)=>{const pr=wkProg(w,g),ok=pr>=g.t;
+      h+='<div class="msD">'+g.n+' '+fmt(g.t)+(g.u?' '+g.u:'')+' · '+fmt(pr)+'/'+fmt(g.t)+'</div><div class="dm" style="height:4px;background:rgba(255,176,32,.16);margin:4px 0 6px;overflow:hidden;border-radius:2px"><i style="display:block;height:100%;background:var(--amber);width:'+Math.round(pr/g.t*100)+'%"></i></div>'+
+        (w.got[i]?'<div class="msOk">✓ ПОЛУЧЕНО</div>':'<button class="bigbtn msBtn" data-wk="'+i+'" '+(ok?'':'disabled')+'>'+(ok?'ЗАБРАТЬ +'+g.e+' ⚡':'+'+g.e+' ⚡')+'</button>');});
+    h+=(all?(w.bonus?'<div class="msOk">✓ БОНУС-ДЕТАЛЬ ПОЛУЧЕН</div>':'<button class="bigbtn msBtn" data-wk="b">БОНУС ЗА ВСЕ ТРИ: ДЕТАЛЬ</button>'):'<div class="msD">Все три цели — в награду деталь.</div>')+'</div>';}
+  if(S.back>0)h+='<div class="msCard hot"><div class="msT">С ВОЗВРАЩЕНИЕМ!</div><div class="msD">Вас не было несколько дней — подарок от штурмана.</div><button class="bigbtn msBtn" id="msBack">ЗАБРАТЬ +'+S.back+' ⚡</button></div>';
+  {const it=MON.dealItem();if(S.dealDay!==dayKey()){S.dealDay=dayKey();S.dealGot=false;MON.save();}
+    h+='<div class="msCard hot"><div class="msT">ПРЕДЛОЖЕНИЕ ДНЯ · меняется каждый день</div><div class="msD">'+it.n+' ×3 по цене двух: <s>'+it.c*3+'</s> '+it.c*2+' ⚡ · раз в день</div>'+
+      (S.dealGot?'<div class="msOk">✓ КУПЛЕНО СЕГОДНЯ</div>':'<button class="bigbtn msBtn" id="msDeal" '+(credits>=it.c*2?'':'disabled')+'>'+(credits>=it.c*2?'КУПИТЬ ЗА '+it.c*2+' ⚡':'НЕ ХВАТАЕТ ⚡')+'</button>')+'</div>';}
   const starterOn=!S.starter&&(Date.now()-S.first)<CF.starter.days*864e5;
   h+='<div class="segLbl">Магазин энергии</div>';
   if(starterOn)h+='<div class="msCard hot"><div class="msT">СТАРТОВЫЙ НАБОР · один раз, ещё '+left(S.first+CF.starter.days*864e5-Date.now())+'</div><div class="msD">'+fmt(CF.starter.e)+' ⚡ — втрое выгоднее обычных</div><button class="bigbtn msBtn" data-buy="starter">'+CF.starter.p+'</button></div>';
@@ -7331,6 +7357,11 @@ MON.render=function(){
     const i=+b.dataset.i,e=CF.dailyE[i],go=()=>{S.claimed=i+1;if(S.claimed===1){S.lastDay=dayKey();S.streak=Math.min(7,S.streak+1);if(S.streak===7){addE(CF.streak7);toast('СЕРИЯ 7 ДНЕЙ: +'+CF.streak7+' ⚡');}}MON.save();addE(e);SFX.pickup&&SFX.pickup();};
     if(i>=CF.dailyAdFrom)MON.rewarded('daily','Ежедневная награда').then(ok=>{if(ok)go();});else go();
   });
+  el.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{const w=wkState(),v=b.dataset.wk;
+    if(v==='b'){if(w.bonus||!w.got.every(x=>x))return;w.bonus=1;MON.save();const g=MON.giveRoll();toast('МАРАФОН: '+(g.dup?'повтор +'+g.e+' ⚡':'деталь '+pName(g.id)));if(g.dup)addE(0);MON.render();return;}
+    const i=+v,g=MON.WK[i];if(w.got[i]||wkProg(w,g)<g.t)return;w.got[i]=1;MON.save();addE(g.e);SFX.pickup&&SFX.pickup();toast('МАРАФОН: +'+g.e+' ⚡');});
+  const bk=$('msBack');if(bk)bk.onclick=()=>{const n=S.back;if(n<=0)return;S.back=0;MON.save();addE(n);toast('С ВОЗВРАЩЕНИЕМ: +'+n+' ⚡');};
+  const dl=$('msDeal');if(dl)dl.onclick=()=>{const it=MON.dealItem(),c=it.c*2;if(S.dealGot||credits<c)return;S.dealGot=true;credits-=c;LS.set('hl3_credits',credits);S.inv[it.k]=(S.inv[it.k]||0)+3;MON.save();updateMenuChips();toast(it.n+' ×3 — В ЗАПАСЕ');MON.render();};
   const bx=$('msBox');if(bx&&!bx.disabled)bx.onclick=()=>{bx.disabled=true;MON.rewarded('box','Бесплатный контейнер').then(ok=>{if(ok){S.boxT=Date.now();MON.save();const v=boxPick();addE(v);toast('КОНТЕЙНЕР: +'+v+' ⚡');SFX.pickup&&SFX.pickup();}else bx.disabled=false;});};
   el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.buy;b.disabled=true;
@@ -7339,7 +7370,7 @@ MON.render=function(){
       else{const p=CF.packs.find(x=>x.id===id);if(p)addE(p.e);}
       MON.save();SFX.pickup&&SFX.pickup();toast('ПОКУПКА ЗАВЕРШЕНА'+(MON.live()?'':' (ТЕСТ)'));MON.render();});
   });
-  const dot=$('monDot');if(dot){dailyState();dot.style.display=(S.claimed<CF.dailyAdFrom||(S.boxT+CF.boxHours*36e6<Date.now()))?'inline-block':'none';}
+  const dot=$('monDot');if(dot){dailyState();dot.style.display=(S.claimed<CF.dailyAdFrom||(S.boxT+CF.boxHours*36e6<Date.now())||S.back>0||MON.WK.some((g,i)=>!wkState().got[i]&&wkProg(wkState(),g)>=g.t))?'inline-block':'none';}
 };
 setInterval(()=>{if(document.body.dataset.tab==='shop'&&G.mode==='menu')MON.render();},30000);
 })();

@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+(async()=>{
+let h=fs.readFileSync(process.argv[2]||path.resolve(__dirname,'../index.html'),'utf8');
+fs.writeFileSync('tests/.tmp_r.html',h);
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:390,height:780},hasTouch:true});const errs=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/shader error|TypeError|ReferenceError/.test(m.text()))errs.push(m.text().slice(0,300))});
+await p.route(/three(\.min)?\.js|three@|r128/,r=>r.fulfill({path:path.resolve('node_modules/three/build/three.min.js'),contentType:'application/javascript'}));
+const old=new Date(Date.now()-5*864e5).toISOString().slice(0,10);
+await p.addInitScript(o=>{try{localStorage.setItem('hl3_mon',JSON.stringify({seen:o,first:Date.now()}));localStorage.setItem('hl3_credits','5000');
+ localStorage.setItem('hl3_tot',JSON.stringify({dist:0,orbs:0,bosses:0}));}catch(e){}},old);
+await p.goto('file://'+path.resolve('tests/.tmp_r.html'));await p.waitForTimeout(5000);
+await p.click('button[data-t="shop"]');await p.waitForTimeout(500);
+const r1=await p.evaluate(()=>({txt:document.getElementById('monShop').innerText,goal:document.getElementById('goalChip').textContent}));
+const has=['НЕДЕЛЬНЫЙ МАРАФОН','С ВОЗВРАЩЕНИЕМ','ПРЕДЛОЖЕНИЕ ДНЯ'].every(t=>r1.txt.includes(t));
+const cr0=await p.evaluate(()=>+localStorage.getItem('hl3_credits'));
+await p.click('#msBack');await p.waitForTimeout(300);await p.click('#msBack').catch(()=>{});
+const cr1=await p.evaluate(()=>+localStorage.getItem('hl3_credits'));
+await p.click('#msDeal');await p.waitForTimeout(300);
+const r2=await p.evaluate(()=>({cr:+localStorage.getItem('hl3_credits'),has:document.getElementById('monShop').innerText.includes('КУПЛЕНО СЕГОДНЯ'),back:document.getElementById('monShop').innerText.includes('С ВОЗВРАЩЕНИЕМ')}));
+console.log(JSON.stringify({has,cr0,cr1,r2,goal:r1.goal}),errs.join('|')||'NO ERRORS');
+const ok=!errs.length&&has&&cr1-cr0===600&&r2.has&&!r2.back&&r2.cr<cr1&&r1.goal.length>3;
+console.log(ok?'OK: retention':'FAIL: retention');if(!ok)process.exitCode=1;await b.close();})();
