@@ -1,4 +1,7 @@
 # Журнал версий
+## Ветка visual-reference · этап 1: экран загрузки
+- Новый экран загрузки по референсу: фон (Blender, `art/blender/loading_bg.py`), название, кольцевой прицел, шкала с процентами.
+- Шрифты и фон встроены в `index.html` (`python3 art/embed.py`), Google Fonts больше не нужен: игра выглядит одинаково без интернета.
 ## Android (без номера версии игры)
 - Папка `android/`: WebView-проект (обновлён под v3.51, three.js из `vendor/`), `android/sync.sh`, workflow `android-apk` (ручной запуск → debug-APK). Не собирался в песочнице (нет SDK).
 ## 3.51
