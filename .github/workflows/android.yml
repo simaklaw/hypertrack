@@ -1,5 +1,7 @@
 name: android-apk
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch: {}
+  push: { branches: [visual-reference] }
 jobs:
   apk:
     runs-on: ubuntu-latest
