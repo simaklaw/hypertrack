@@ -22,6 +22,8 @@ def art(m):
     return m.group(1) + uri(f'assets/art/{m.group(2)}.webp', 'image/webp') + m.group(4)
 
 html, k = re.subn(r'(<image data-art="([a-z_]+)" href=")([^"]*)(")', art, html)
-assert n and k, (n, k)
+html, c = re.subn(r'url\([^)]*\)/\*art:([a-z_]+)\*/',
+                  lambda m: f"url({uri(f'assets/art/{m.group(1)}.webp', 'image/webp')})/*art:{m.group(1)}*/", html)
+assert n and k and c, (n, k, c)
 open('index.html', 'w', encoding='utf-8').write(html)
-print(f'встроено: шрифтов {n}, картинок {k}')
+print(f'встроено: шрифтов {n}, картинок {k + c}')
