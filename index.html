@@ -3104,7 +3104,9 @@ function beltTick(dt){
   if(hide!==!!world.debrisOff){world.debrisOff=hide;(world.debris||[]).forEach(d=>d.visible=!hide);}
   warmSky(k);
   /* тёплые лампы ярче прежних синих: встречный свет приглушаем, чтобы подъёмы дороги не белели; прямоугольные сияния прячем */
-  rimLight.intensity=1.15-.75*k;keyLight.intensity=.85-.25*k;
+  const soft=Math.max(k,biomeK('ocean'));
+  rimLight.intensity=1.15-.75*soft;keyLight.intensity=.85-.25*soft;
+  if(world.holo){const o=biomeK('ocean');for(const t of world.holo){t.visible=o>.02;t.material.opacity=o*t.material.userData.op;}}
   const noAur=k>.5;
   if(noAur!==!!world.aurOff){world.aurOff=noAur;(world.aur||[]).forEach(a=>a.visible=!noAur);}
   if(k>.5){world.trackMat.color.setHex(0xd6c2b0);world.railMat.color.setHex(0xb09a8a);world.coldMats=true;}
@@ -3180,6 +3182,49 @@ function threatTick(){
     if(obstacles.some(o=>o.active&&o.type==='rock'&&o.g.position.z<-8&&o.g.position.z>-150))txt=G.biome==='asteroid'?'МЕТЕОРИТНАЯ УГРОЗА':'УЧАСТОК МЕТЕОРИТОВ';
   }
   if(txt!==threatTick.last){threatTick.last=txt;el.style.display=txt?'block':'none';if(txt)el.textContent='⚠ '+txt;}
+}
+/* ускоритель на дороге: плита со стрелками, наезд заряжает форсаж */
+function padTick(dz){
+  let L=world.pads;
+  if(!L){
+    const c=cv(128,192),x=c.getContext('2d');
+    x.fillStyle='rgba(20,190,255,.20)';x.fillRect(6,6,116,180);
+    x.shadowColor='#2fe6ff';x.shadowBlur=12;x.strokeStyle='#7ff2ff';x.lineWidth=5;x.strokeRect(9,9,110,174);
+    x.lineWidth=14;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#c8fbff';
+    for(let i=0;i<3;i++){x.beginPath();x.moveTo(28,82+i*40);x.lineTo(64,46+i*40);x.lineTo(100,82+i*40);x.stroke();}
+    const geo=new THREE.PlaneGeometry(2.1,3.3,1,6);geo.rotateX(-Math.PI/2);
+    const mat=new THREE.MeshBasicMaterial({map:tex(c,true),transparent:true,depthWrite:false,toneMapped:false});
+    L=world.pads=[];world.padGap=140;world.padMat=mat;
+    for(let i=0;i<3;i++){const m=new THREE.Mesh(geo,mat);m.visible=false;m.renderOrder=1;scene.add(m);L.push(m);}
+  }
+  world.padMat.opacity=.78+.22*Math.sin(G.t*7);
+  for(const m of L){
+    if(!m.visible)continue;
+    m.position.z+=dz;
+    if(!m.userData.used&&Math.abs(m.position.z)<1.9&&Math.abs(G.x-m.position.x)<1.3&&G.y<1.5){
+      m.userData.used=true;gainBoost(22);addScore(40*G.mult);popup('УСКОРИТЕЛЬ','p-orb');SFX.orb();
+      burst(G.x,.4,0,14,[0x7ff2ff,0xffffff],7,.45,2,3);
+    }
+    if(m.position.z>16)m.visible=false;
+  }
+  world.padGap-=dz;
+  if(world.padGap>0||G.mode!=='run')return;
+  /* только на свободную полосу, чтобы плита не вела в препятствие */
+  const z=-150,free=LANES.filter(lx=>!obstacles.some(o=>o.active&&Math.abs(o.g.position.z-z)<22&&Math.abs(o.g.position.x-lx)<1.6));
+  const m=L.find(q=>!q.visible);
+  if(!m||!free.length){world.padGap=12;return;}
+  m.position.set(free[Math.floor(Math.random()*free.length)],.06,z);m.userData.used=false;m.visible=true;
+  world.padGap=rand(170,280);
+}
+/* лицевая сторона монеты */
+function coinTex(){
+  const c=cv(128,128),x=c.getContext('2d');
+  const g=x.createRadialGradient(48,40,8,64,64,66);g.addColorStop(0,'#fff0ae');g.addColorStop(.55,'#ffc23a');g.addColorStop(1,'#d8880e');
+  x.fillStyle=g;x.beginPath();x.arc(64,64,64,0,7);x.fill();
+  x.lineWidth=7;x.strokeStyle='#fff3bd';x.beginPath();x.arc(64,64,56,0,7);x.stroke();
+  x.lineWidth=4;x.strokeStyle='#b96f06';x.beginPath();x.arc(64,64,45,0,7);x.stroke();
+  x.fillStyle='#a86204';x.beginPath();x.moveTo(72,28);x.lineTo(44,70);x.lineTo(62,70);x.lineTo(56,100);x.lineTo(86,56);x.lineTo(68,56);x.closePath();x.fill();
+  return tex(c,true);
 }
 /* трещины с лавой для метеорита */
 function lavaTex(){
@@ -3459,6 +3504,8 @@ function buildRoadside(){
     list.forEach(q=>q.dispose());return g;
   };
   const D=Math.PI/180,CY=3.1,R=7.1;
+  const holos={};
+  function holo(op){return holos[op]||(holos[op]=Object.assign(new THREE.MeshBasicMaterial({color:0x35d8ff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}),{userData:{op:op}}));}
   function mkArch(type){
     const g=new THREE.Group(),parts={m:[],d:[],a:[],b:[],y:[]};
     const add=(k,geo)=>parts[k].push(geo);
@@ -3496,6 +3543,8 @@ function buildRoadside(){
       const inner=new THREE.Mesh(new THREE.TorusGeometry(R-.86,.06,6,72),gA);inner.position.set(0,CY,.05);g.add(inner);
     }
     [-1,1].forEach(sd=>{const h=new THREE.Mesh(new THREE.PlaneGeometry(5,5),haloMat);h.position.set(sd*(R+.2),CY+1,.8);g.add(h);});
+    /* океан: голографический контур кольца, как на макете */
+    [[.13,1],[.55,.3]].forEach(q=>{const t=new THREE.Mesh(new THREE.TorusGeometry(R-.35,q[0],8,96),holo(q[1]));t.position.set(0,CY,.6);t.visible=false;g.add(t);(world.holo=world.holo||[]).push(t);});
     return g;
   }
   for(let i=0;i<4;i++){const a=mkArch(i);a.position.z=-60-i*118;scene.add(a);world.arches.push(a);}
@@ -4867,8 +4916,10 @@ function buildPools(){
   GEO.post=new THREE.BoxGeometry(.40,1.9,.40);
   GEO.tallPost=new THREE.BoxGeometry(.40,2.7,.40);
   GEO.beam=new THREE.BoxGeometry(10.5,.44,.44);
-  GEO.orb=new THREE.IcosahedronGeometry(.30,1);
-  GEO.orbShell=new THREE.IcosahedronGeometry(.46,0);
+  /* бонус по макету: золотой кристалл или монета */
+  GEO.orb=new THREE.OctahedronGeometry(.34,0);GEO.orb.scale(.82,1.45,.82);
+  GEO.orbShell=new THREE.OctahedronGeometry(.46,0);GEO.orbShell.scale(.82,1.45,.82);
+  GEO.coin=new THREE.CylinderGeometry(.4,.4,.08,22);GEO.coin.rotateX(Math.PI/2);
   GEO.pick=new THREE.OctahedronGeometry(.44,0);
   GEO.bolt=new THREE.CylinderGeometry(.05,.05,.5,6);
   /* астероид: граненый камень с шумовой деформацией */
@@ -4897,8 +4948,11 @@ function buildPools(){
   MAT.overPost=MAT.post.clone();MAT.overPost.emissive=new THREE.Color(0xb45cff);
   MAT.beamLow=new THREE.MeshBasicMaterial({map:TEX.chevUp,color:0xff5030,transparent:true,opacity:.94,toneMapped:false});
   MAT.beamHi=new THREE.MeshBasicMaterial({map:TEX.chevDown,color:0xb45cff,transparent:true,opacity:.94,toneMapped:false});
-  MAT.orb=new THREE.MeshStandardMaterial({color:0x22e0ff,emissive:0x22e0ff,emissiveIntensity:1.35,metalness:.6,roughness:.2,toneMapped:false});
-  MAT.orbShell=new THREE.MeshBasicMaterial({color:0x9fe8ff,wireframe:true,transparent:true,opacity:.18,toneMapped:false});
+  MAT.orb=new THREE.MeshStandardMaterial({color:0xffa81e,emissive:0xb45a00,emissiveIntensity:.85,metalness:.5,roughness:.2,flatShading:true,toneMapped:false});
+  MAT.orbShell=new THREE.MeshBasicMaterial({color:0xffe9a8,wireframe:true,transparent:true,opacity:.3,toneMapped:false});
+  const face=coinTex();
+  const side=new THREE.MeshBasicMaterial({color:0xc97f0c,toneMapped:false}),cap=new THREE.MeshBasicMaterial({map:face,toneMapped:false});
+  MAT.coin=[side,cap,cap];
   MAT.glowSprite=new THREE.SpriteMaterial({map:TEX.glow,color:0xffb020,transparent:true,opacity:.55,
     blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
   /* свет трассы сильный: камень задаём тёмным, фактура и кратеры — из карты астероидов */
@@ -5124,9 +5178,10 @@ function buildPools(){
     const g=new THREE.Group();
     g.add(new THREE.Mesh(GEO.orb,MAT.orb));
     g.add(new THREE.Mesh(GEO.orbShell,MAT.orbShell));
-    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0x22e0ff,transparent:true,
+    const coin=new THREE.Mesh(GEO.coin,MAT.coin);coin.visible=false;
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glow,color:0xffb52e,transparent:true,
       opacity:.72,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
-    s.scale.set(1.15,1.15,1);s.material.opacity=.26;g.add(s);
+    s.scale.set(1.3,1.3,1);s.material.opacity=.34;g.add(s);g.add(coin);
     g.visible=false;scene.add(g);
     orbs.push({g:g,active:false,baseY:.95,ph:rand(0,6.3)});
   }
@@ -5165,10 +5220,11 @@ function spawnOb(type,lane,z,y){
   o.g.position.set(o.x,o.baseY,z);o.g.visible=true;
   return o;
 }
-function spawnOrb(x,y,z){for(const o of orbs)if(!o.active){o.active=true;o.baseY=y;o.mOff=0;o.pz=undefined;o.px=undefined;o.py=undefined;o.ph=rand(0,6.3); /*HT328:B8R*/
-  o.g.position.set(x,y,z);o.g.visible=true;return;}}
+function spawnOrb(x,y,z,coin){for(const o of orbs)if(!o.active){o.active=true;o.baseY=y;o.mOff=0;o.pz=undefined;o.px=undefined;o.py=undefined;o.ph=rand(0,6.3); /*HT328:B8R*/
+  o.g.position.set(x,y,z);o.g.visible=true;o.g.rotation.set(0,rand(0,6),0);
+  const c=!!coin,ch=o.g.children;ch[0].visible=!c;ch[1].visible=!c;ch[3].visible=c;return;}}
 function orbLine(lane,z0,n,dz){for(let i=0;i<n;i++)spawnOrb(LANES[lane],.95,z0-i*(dz||2.4));}
-function orbArc(lane,zc){for(let i=0;i<7;i++){const t=i/6;spawnOrb(LANES[lane],.85+2.25*Math.sin(Math.PI*t),zc+(t-.5)*8.0);}}
+function orbArc(lane,zc){for(let i=0;i<7;i++){const t=i/6;spawnOrb(LANES[lane],.85+2.25*Math.sin(Math.PI*t),zc+(t-.5)*8.0,true);}}
 function spawnPick(kind,lane,z){for(const p of pickups)if(p.kind===kind&&!p.active){
   p.active=true;p.mOff=0;p.pz=undefined;p.g.position.set(LANES[lane],1.15,z);p.g.visible=true;return;}}
 
@@ -5579,7 +5635,6 @@ function tickTheme(dt){
   const k=1-Math.exp(-1.6*dt);
   for(const key in tCur)tCur[key].lerp(tTgt[key],k);
   if(world.railMat){world.railMat.emissive.setRGB(1,1,1).lerp(tCur.rail,.18);world.railGlowMat.color.copy(tCur.rail);}
-  MAT.orb.color.copy(tCur.orb);MAT.orb.emissive.copy(tCur.orb);
   if(world.pylMat)world.pylMat.emissive.copy(tCur.pyl);
   if(world.pylGlow)world.pylGlow.color.copy(tCur.pyl);
   if(world.archMat)world.archMat.emissive.copy(tCur.pyl);
@@ -5673,7 +5728,7 @@ function resetRun(){
     bossSkip:0,bossKills:0,bossSeen:{},coinF:0,coins:0,banked:0,regenC:0});
   if($('coinNow'))$('coinNow').textContent='0';
   G.best=bests[bestKey()]||0;orbStreak=0;ringHinted=false;tutI=0;rollMissions(); /*HT328:B5*/
-  obstacles.forEach(o=>{o.active=false;o.g.visible=false;});
+  obstacles.forEach(o=>{o.active=false;o.g.visible=false;});(world.pads||[]).forEach(m=>m.visible=false);world.padGap=140;
   orbs.forEach(o=>{o.active=false;o.g.visible=false;});
   pickups.forEach(p=>{p.active=false;p.g.visible=false;});
   clearParticles();resetTrail();bossReset();applyBiome('lane');G.roll=0;G.bankS=0;G.dmgSmokeAcc=0;
@@ -6374,7 +6429,7 @@ function collisions(){
   for(const o of orbs){
     if(!o.active)continue;
     const p=o.g.position;
-    o.g.rotation.y+=.055;o.g.rotation.x+=.022;
+    o.g.rotation.y+=.055;
     o.g.children[1].rotation.y-=.09;
     p.y=o.baseY+Math.sin(G.t*3+o.ph)*.10+(o.mOff||0); /*HT328:B8*/
     const pz0=(o.pz===undefined||Math.abs(p.z-o.pz)>14)?p.z:o.pz;
@@ -6393,7 +6448,7 @@ function collisions(){
       o.active=false;o.g.visible=false;G.orbsGot++;addCoins(1);
       const b=26*G.mult*(G.boosting?2:1);addScore(b);addHeat(1);gainBoost(5);
       missionProgress('orbs',1);popup('+'+b,'p-orb');SFX.orb();
-      burst(p.x,p.y,p.z,9,[0x22e0ff,0xffffff],5.5,.5,2.1,3);
+      burst(p.x,p.y,p.z,9,[0xffc54a,0xffffff],5.5,.5,2.1,3);
     }
   }
   for(const p of pickups){
@@ -6431,6 +6486,7 @@ function runSim(dt){
   G.effSpeed=G.speed*G.bk*G.sk;
   const dz=G.effSpeed*dt;
   G.dist+=dz;if(!G.hitTaken)G.distNoHit+=dz;
+  padTick(dz);
   if(G.boss)G.bossSkip+=dz; /* сектора «замораживаются» на время боя с боссом */
   addScore(dz*(G.boosting?2:1));
   const steps=Math.max(1,Math.ceil(dz/2.1));
