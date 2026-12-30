@@ -870,6 +870,12 @@ body.touch[data-mode="run"] #touch,body.touch[data-mode="count"] #touch{display:
 #tDash::after,#tBoost::after{position:absolute;left:calc(var(--u)*-30);right:calc(var(--u)*-30);top:calc(100% + calc(var(--u)*10));font:800 calc(var(--u)*17) var(--body);white-space:nowrap;text-shadow:0 1px 3px #000}
 #tDash::after{content:'РЫВОК';color:#dbe6ff}
 #tBoost::after{content:'ФОРСАЖ';color:#ffd45a}
+/* круглые «Рывок» и «Форсаж» с двойным светящимся кольцом, как на макете */
+body.touch #tDash,body.touch #tBoost{border-radius:50%;overflow:visible}
+body.touch #tDash{left:calc(var(--u)*262);width:calc(var(--u)*116);height:calc(var(--u)*116);bottom:calc(calc(var(--u)*66) + var(--sab));border:calc(var(--u)*4) solid #48cfee;background:radial-gradient(circle,rgba(30,90,130,.85) 0 56%,rgba(10,30,55,.8) 57% 100%);box-shadow:0 0 calc(var(--u)*22) rgba(70,220,255,.65),inset 0 0 0 calc(var(--u)*9) rgba(8,22,42,.85),inset 0 0 0 calc(var(--u)*11) rgba(110,230,255,.55)}
+body.touch #tBoost{left:calc(var(--u)*406);width:calc(var(--u)*130);height:calc(var(--u)*130);bottom:calc(calc(var(--u)*62) + var(--sab));border:calc(var(--u)*4) solid #f0b23c;background:radial-gradient(circle,rgba(140,90,20,.85) 0 56%,rgba(50,30,10,.82) 57% 100%);box-shadow:0 0 calc(var(--u)*26) rgba(255,180,50,.6),inset 0 0 0 calc(var(--u)*10) rgba(36,22,8,.85),inset 0 0 0 calc(var(--u)*12) rgba(255,200,90,.55)}
+body.touch #tDash::before,body.touch #tBoost::before{inset:calc(var(--u)*30)}
+body.touch #tBoost.ready,body.touch #tBoost.on{box-shadow:0 0 calc(var(--u)*44) rgba(255,190,60,.95),inset 0 0 0 calc(var(--u)*10) rgba(60,36,8,.7),inset 0 0 0 calc(var(--u)*13) #ffd87a}
 
 /* ── итоги забега по макету ── */
 #over{background:linear-gradient(180deg,#171c3c,#0d1120 40%);align-items:stretch;justify-content:center;overflow-y:auto;padding:0}
@@ -3232,7 +3238,7 @@ function lavaTex(){
   for(let i=0;i<26;i++){
     let px=rand(0,512),py=rand(30,226),a=rand(0,6.3);const pts=[[px,py]];
     for(let k=0;k<6;k++){a+=rand(-.9,.9);px+=Math.cos(a)*rand(7,17);py+=Math.sin(a)*rand(7,17);pts.push([px,py]);}
-    [[9,'rgba(160,30,0,.35)'],[3.5,'rgba(255,90,10,.8)'],[1.2,'#ffd070']].forEach(q=>{x.lineWidth=q[0]*rand(.6,1.2);x.strokeStyle=q[1];x.beginPath();pts.forEach((p,n)=>n?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();});
+    [[15,'rgba(170,30,0,.4)'],[6,'rgba(255,90,10,.85)'],[2.2,'#ffd878']].forEach(q=>{x.lineWidth=q[0]*rand(.6,1.2);x.strokeStyle=q[1];x.beginPath();pts.forEach((p,n)=>n?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();});
   }
   return tex(c,true,true);
 }
@@ -3998,22 +4004,25 @@ function buildBiomes(){
   const pierMat=new THREE.MeshStandardMaterial({color:0x3a465e,roughness:.82,metalness:.25,normalMap:TEX.pylon.normalMap,normalScale:new THREE.Vector2(.6,.6),envMapIntensity:.5});zMask(pierMat,'piers',true);
   world.pierMat=pierMat;
   const piers=new THREE.Group();piers.visible=false;scene.add(piers);world.piers=piers;
-  const PN=30,tmp=new THREE.Object3D();
-  const pil=new THREE.InstancedMesh(new THREE.CylinderGeometry(.85,1.15,1,20),pierMat,PN*2);
+  const PN=15,tmp=new THREE.Object3D();
+  const pil=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1.45,1,8),pierMat,PN);
   const capMat=pierMat.clone();zMask(capMat,'piers',true);
-  const cap=new THREE.InstancedMesh(new THREE.CylinderGeometry(1.45,1.1,.7,20),capMat,PN*2);
+  const cap=new THREE.InstancedMesh(new THREE.CylinderGeometry(9.6,1.7,3.6,8),capMat,PN);
+  const neonMat=new THREE.MeshBasicMaterial({color:0xff4fd0,toneMapped:false});zMask(neonMat,'piers',true);
+  const neon=new THREE.InstancedMesh(new THREE.BoxGeometry(.16,9,.16),neonMat,PN*2);
   const pf=new THREE.Group();pf.visible=false;
   const foamMat=new THREE.MeshBasicMaterial({map:TEX.glow,color:0x8fc8dc,transparent:true,opacity:.07,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
   zMask(foamMat,'ocean');
-  const foamI=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),foamMat,PN*2);
-  for(let i=0;i<PN;i++)[-1,1].forEach((s,k)=>{
-    const z=-i*24,x=s*7.2,H=60;
-    tmp.rotation.set(0,0,0);tmp.scale.set(1,H,1);tmp.position.set(x,-.93-H/2-.3,z);tmp.updateMatrix();pil.setMatrixAt(i*2+k,tmp.matrix);
-    tmp.scale.set(1,1,1);tmp.position.set(x,-1.15,z);tmp.updateMatrix();cap.setMatrixAt(i*2+k,tmp.matrix);
-    tmp.rotation.set(-Math.PI/2,0,0);tmp.scale.set(5.5,5.5,1);tmp.position.set(x,-5.9,z);tmp.updateMatrix();foamI.setMatrixAt(i*2+k,tmp.matrix);
-  });
-  [pil,cap,foamI].forEach(m=>{m.frustumCulled=false;});
-  piers.add(pil);piers.add(cap);pf.add(foamI);piers.add(pf);world.pierFoam=pf;HL.tag(pil,'PIER');HL.tag(pf,'TF');HL.tag(cap,'ROAD');
+  const foamI=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),foamMat,PN);
+  for(let i=0;i<PN;i++){
+    const z=-i*48,H=60;
+    tmp.rotation.set(0,0,0);tmp.scale.set(2.3,H,1.1);tmp.position.set(0,-3.6-H/2,z);tmp.updateMatrix();pil.setMatrixAt(i,tmp.matrix);
+    tmp.scale.set(1,1,.22);tmp.position.set(0,-2.7,z);tmp.updateMatrix();cap.setMatrixAt(i,tmp.matrix);
+    [-1,1].forEach((sd,k)=>{tmp.scale.set(3,.17,3);tmp.position.set(sd*8.9,-.9,z);tmp.updateMatrix();neon.setMatrixAt(i*2+k,tmp.matrix);});
+    tmp.rotation.set(-Math.PI/2,0,0);tmp.scale.set(11,9,1);tmp.position.set(0,-5.9,z);tmp.updateMatrix();foamI.setMatrixAt(i,tmp.matrix);
+  }
+  [pil,cap,neon,foamI].forEach(m=>{m.frustumCulled=false;});
+  piers.add(pil);piers.add(cap);piers.add(neon);pf.add(foamI);piers.add(pf);world.pierFoam=pf;HL.tag(pil,'PIER');HL.tag(neon,'PIER');HL.tag(pf,'TF');HL.tag(cap,'ROAD');
 
   /* ---------- МАРС ---------- */
   const mars=new THREE.Group();mars.visible=false;scene.add(mars);world.mars=mars;
@@ -4086,8 +4095,8 @@ function buildBiomes(){
       float fm=smoothstep(.86,1.14,h+(vn(vP*.9+uT*.05)*.6+vn(vP*2.3)*.4)*.36-.1)*(.35+.9*lace);
       col=mix(col,uSkyHor*1.9+.05,clamp(fm,0.,1.)*.2);
       /* пена и кольцевые волны вокруг опор моста (в самом шейдере воды) */
-      float zz=mod(vStr.y+uPierZ+12.,24.)-12.;
-      vec2 pq=vec2(abs(abs(vStr.x)-7.2),zz*.85);float pr=length(pq);
+      float zz=mod(vStr.y+uPierZ+24.,48.)-24.;
+      vec2 pq=vec2(vStr.x*.6,zz*.85);float pr=length(pq);
       float ring=exp(-pr*.85)*(.62+.38*sin(pr*6.8-uT*2.5));
       float pfo=clamp(ring*1.25,0.,1.)*(.7+.6*vn(vP*3.4+uT*.3))*(1.-smoothstep(260.,520.,dist));
       col=mix(col,uSkyHor*2.4+.08,clamp(pfo,0.,1.)*.62);
@@ -4233,7 +4242,7 @@ function biomeScroll(dz){
   if(!world.biomeReady)return;
   if(world.water)world.water.material.uniforms.uScroll.value+=dz;
   for(const c of world.biomeChunks){c.position.z+=dz;if(c.position.z>330)c.position.z-=660;}
-  if(world.piers){world.piers.position.z+=dz;if(world.piers.position.z>24)world.piers.position.z-=24;}
+  if(world.piers){world.piers.position.z+=dz;if(world.piers.position.z>48)world.piers.position.z-=48;}
   if(world.marsGround){world.marsGround.material.map.offset.y+=dz/64;world.marsGround.material.normalMap.offset.y+=dz/64;}
 }
 function biomeAnim(t,dt){
@@ -5064,9 +5073,15 @@ function buildPools(){
     gl.scale.set(4.2,4.2,1);g.add(gl);
     /* удар о дорогу и знак: только у лежащих камней */
     const hit=new THREE.Group();g.add(hit);
-    const cr=new THREE.Mesh(new THREE.PlaneGeometry(4.4,5.2),MAT.crater);cr.rotation.x=-Math.PI/2;cr.position.y=-.9;hit.add(cr);
+    const cr=new THREE.Mesh(new THREE.PlaneGeometry(6,7.4),MAT.crater);cr.rotation.x=-Math.PI/2;cr.position.y=-.9;hit.add(cr);
     const w=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.88),MAT.warn);w.position.set(0,-.42,2.2);hit.add(w);
     g.userData.fx=meteorParts(hit);
+    /* вывороченные куски плит вокруг удара */
+    GEO.chunk=GEO.chunk||new THREE.DodecahedronGeometry(1,0);
+    MAT.chunk=MAT.chunk||new THREE.MeshLambertMaterial({color:0x2b2826,emissive:0x1a0802});
+    for(let i=0;i<9;i++){const a=i/9*6.283+rand(-.3,.3),r=rand(1.15,2.1),k=rand(.12,.34);
+      const c=new THREE.Mesh(GEO.chunk,MAT.chunk);c.position.set(Math.cos(a)*r*.85,-.92+k*.35,Math.sin(a)*r);
+      c.scale.set(k*rand(1,1.6),k*rand(.5,.9),k);c.rotation.set(rand(-.6,.6),rand(0,6),rand(-.6,.6));hit.add(c);}
     g.userData.hit=hit;
     return {g:g,glow:gl,bar:null};
   }
@@ -5216,7 +5231,7 @@ function spawnOb(type,lane,z,y){
   o.active=true;o.lane=lane;o.x=(type==='gate'||type==='over')?0:LANES[lane];
   o.passed=false;o.overlapped=false;o.hit=false;o.pz=undefined;o.ph=rand(0,6.3);o.phase=true;
   if(y!==undefined)o.baseY=y;
-  if(type==='rock'){const k=rand(.95,1.2),m=o.g.children[0];o.g.scale.setScalar(k);o.g.rotation.set(0,0,0);m.rotation.set(rand(0,6),rand(0,6),rand(0,6));if(o.g.userData.hit)o.g.userData.hit.visible=o.baseY<1.5;}
+  if(type==='rock'){const k=o.baseY<1.5?rand(1.12,1.35):rand(.95,1.2),m=o.g.children[0];o.g.scale.setScalar(k);o.g.rotation.set(0,0,0);m.rotation.set(rand(0,6),rand(0,6),rand(0,6));if(o.g.userData.hit)o.g.userData.hit.visible=o.baseY<1.5;}
   o.g.position.set(o.x,o.baseY,z);o.g.visible=true;
   return o;
 }
