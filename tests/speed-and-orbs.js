@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const S=__dirname+'/';
 (async()=>{
 let h=fs.readFileSync((process.argv[2]||require('path').resolve(__dirname,'../index.html')),'utf8');
-h=h.replace("runStep();\n});","window.__T={G,HX,orbs,spawnOrb,LANES,RC};runStep();\n});");
+h=h.replace("runStep();\n});","window.__T={G,HX,orbs,spawnOrb,LANES};runStep();\n});");
 fs.writeFileSync(S+'.tmp_spd.html',h);
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));

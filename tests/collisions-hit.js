@@ -10,9 +10,9 @@ await p.goto('file://'+S+'.tmp_hit.html');await p.waitForTimeout(5000);
 await p.getByText('СТАРТ',{exact:true}).first().click();await p.waitForTimeout(8000);
 const r=await p.evaluate(async()=>{const T=window.__T,G=T.G;const res=[];const w0=performance.now();while(G.mode!=='run'&&performance.now()-w0<20000)await new Promise(r=>setTimeout(r,200));res.push('mode:'+G.mode);
  for(const type of ['wall','wall','wall','wall','wall','rock','rock','hurdle','hurdle']){
-  G.invuln=0;G.shield=false;G.ghost=0;G.hull=5;G.maxHull=5;G.boosting=true;G.boost=60;
+  G.invuln=0;G.shield=false;G.ghost=0;G.hull=5;G.maxHull=5;G.boosting=false;G.boost=60;
   const h0=G.hull;T.spawnOb(type,G.lane,-60);
-  const t0=performance.now();while(performance.now()-t0<4500){await new Promise(r=>requestAnimationFrame(r));if(G.mode!=='run')break;G.boost=60;G.boosting=true;}
+  const t0=performance.now();while(performance.now()-t0<4500){await new Promise(r=>requestAnimationFrame(r));if(G.mode!=='run')break;G.boost=60;G.boosting=false;}
   res.push({type,lane:G.lane,hullLoss:h0-G.hull,mode:G.mode,speed:+G.effSpeed.toFixed(0)});
   if(G.mode!=='run')break;}
  return res;});

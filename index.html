@@ -195,6 +195,33 @@ body.touch[data-mode="run"] #comboWrap,body.touch[data-mode="count"] #comboWrap{
 #achv .d{font:600 10px var(--mono);color:#e8d9a8;margin-top:3px;letter-spacing:.03em}
 #countdown{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;pointer-events:none}
 body[data-mode="count"] #countdown{display:flex}
+#introCard{position:absolute;left:0;right:0;top:calc(9vh + var(--sat));text-align:center;opacity:0;transition:opacity .35s}
+body.intro #introCard{opacity:1}
+#introCard small{display:block;font:600 13px var(--mono);letter-spacing:.42em;color:var(--cyan)}
+#introCard b{display:block;margin-top:6px;font:400 clamp(24px,7vw,44px) var(--disp);color:#fff;text-shadow:0 0 24px var(--violet)}
+#introCard span{display:block;margin-top:8px;font:600 10px var(--mono);letter-spacing:.2em;color:#aab6e8}
+body.intro #topbar,body.intro #comboWrap,body.intro #touch,body.intro #missionChip{opacity:0!important;pointer-events:none}
+#topbar,#comboWrap,#missionChip{transition:opacity .35s}
+#gateRow{position:fixed;left:calc(var(--u)*25);top:calc(var(--u)*300 + var(--sat));display:flex;flex-direction:column;gap:6px;font:600 10px var(--mono);letter-spacing:.08em;color:var(--cyan);text-shadow:0 0 8px #000,0 1px 2px #000;pointer-events:none}
+#modRow{display:flex;gap:4px;flex-wrap:wrap;max-width:140px}
+#modRow i{font-style:normal;font-size:14px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(10,16,44,.72);border:1px solid #4a6ab0;border-radius:6px;color:#fff}
+#modRow sup{font-size:8px}
+#gate{position:fixed;inset:0;z-index:22;display:none;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;padding:16px 16px calc(9vh + var(--sab));background:linear-gradient(rgba(4,6,20,0) 30%,rgba(4,6,20,.86) 62%)}
+body[data-mode="gate"] #gate{display:flex}
+body[data-mode="gate"] #topbar,body[data-mode="gate"] #comboWrap,body[data-mode="gate"] #touch,body[data-mode="gate"] #missionChip,body[data-mode="gate"] #banner{display:none}
+#gateHead{text-align:center}
+#gateHead small{display:block;font:600 11px var(--mono);letter-spacing:.22em;color:var(--cyan)}
+#gateHead b{display:block;margin-top:5px;font:400 26px var(--disp);color:#fff;text-shadow:0 0 22px var(--violet)}
+#gateCards{display:flex;flex-direction:column;gap:10px;width:100%;max-width:430px}
+.gcard{display:flex;align-items:center;gap:14px;min-height:70px;padding:10px 14px;text-align:left;cursor:pointer;color:#fff;background:linear-gradient(100deg,rgba(40,30,110,.94),rgba(10,24,70,.94));border:2px solid #5a7cd8;border-radius:14px;box-shadow:0 0 18px rgba(90,90,255,.35);animation:gIn .42s cubic-bezier(.2,1.3,.3,1) both}
+.gcard:nth-child(2){animation-delay:.09s}.gcard:nth-child(3){animation-delay:.18s}
+.gcard:active{transform:scale(.97);border-color:#fff}
+.gcard i{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:400 24px var(--disp);font-style:normal;background:rgba(34,224,255,.16);color:var(--cyan)}
+.gcard b{display:block;font:400 15px var(--disp);letter-spacing:.02em}
+.gcard small{display:block;margin-top:4px;font:600 11px/1.35 var(--mono);color:#b9c6f2}
+#gateTimer{width:100%;max-width:430px;height:4px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
+#gateBar{display:block;height:100%;background:var(--cyan);transform-origin:0 50%}
+@keyframes gIn{from{opacity:0;transform:translateY(34px) scale(.94)}to{opacity:1;transform:none}}
 #cdNum{font:400 clamp(92px,21vw,180px) var(--disp);color:#fff;
   text-shadow:0 0 44px var(--magenta),0 0 100px var(--violet)}
 #cdNum.tick{animation:cdTick .58s cubic-bezier(.2,1.4,.3,1)}
@@ -1085,6 +1112,7 @@ body.touch .kbdHint{display:none}
     <div id="sectorBar"><i id="sectorFill"></i></div>
     <div id="speedBox"><span id="speed">0</span> <small>КМ/Ч</small></div>
     <div id="missionChip"></div>
+    <div id="gateRow"><span id="gateDist"></span><span id="modRow"></span></div>
   </div>
   <div id="topBtns">
     <button class="iconbtn" id="btnMute" aria-pressed="false" title="Звук (M)"><span id="muteIco">🔊</span><span id="muteLbl">ЗВУК</span></button>
@@ -1108,7 +1136,8 @@ body.touch .kbdHint{display:none}
 <div id="banner"><div id="bannerTitle"></div><div id="bannerSub"></div></div>
 <div id="toast"></div>
 <div id="achv"><div class="ico">★</div><div><div class="t"></div><div class="d"></div></div></div>
-<div id="countdown"><div id="cdNum">3</div></div>
+<div id="countdown"><div id="introCard"><small id="icSec">СЕКТОР 01</small><b id="icName">НЕОНОВАЯ МАГИСТРАЛЬ</b><span>коснись — пропустить</span></div><div id="cdNum"></div></div>
+<div id="gate"><div id="gateHead"><small id="gateSec"></small><b>ВЫБЕРИ МОДУЛЬ</b></div><div id="gateCards"></div><div id="gateTimer"><i id="gateBar"></i></div></div>
 
 <div id="touch">
   <div class="tcluster"><button class="tbtn" id="tLeft">◀</button><button class="tbtn" id="tRight">▶</button></div>
@@ -1795,145 +1824,47 @@ HL.finalize=function(){
 const HX={sig:0,vel:0,id:-1,ph:0,tm:0,dir:1,smax:.5,done:false,warn:false,V:0,Vt:0,dt:.016,
   shipYaw:0,shipX:0,shipPitch:0,shipRoll:0,fov:0,roll:0,ab:0,pf:0,pfOn:false,
   ts:1,slow:0,cine:0,cineW:-1,cineEl:null,pan:0,lines:0,punch:0,pull:0,lead:0,bend:0,
-  T:{swing:.20,hang:.34,whip:.34,settle:.55},
   skyRoot:null,dome:null,vistaRoot:null,vistas:[],waterSun0:null,sunBase:null};
 const _hq={th:0,ph:0,kp:0,al:0},_hp=[0,0,0],_hl=[0,0,0],_hY=new THREE.Vector3(0,1,0);
 const _hs=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-/* ═══ RC · RAMPCAM: кинокамера вокруг корабля ═══
-   Пресеты — из пака Car_cam (позы: азимут / высота / дистанция / крен / объектив + «рампа» скорости монтажа),
-   подогнаны под вертикальный экран и бегущий корабль. Камера работает в полярных координатах вокруг корабля:
-   «погоня» → быстрый заброс в позу 0 → кульминация (поза 1) в замедлении → поза 2 → мягкий возврат в «погоню».
-   поза: [az°, el°, dist, roll°, lens мм]. az=0 — штатная камера сзади, «+» — внутрь поворота (зеркалится по направлению поворота);
-   dist: 2.0 ≈ камера погони; lens: 14 мм ≈ 92° (потолок для вертикального экрана), 50 мм ≈ 40°.
-   az/roll в описании шота — множители (для вертикального кадра углы немного сжаты, крены смягчены).
-   ramp=[floor,sharp]: floor — минимальная скорость монтажа в середине шота, sharp — крутизна кривой; по ней же замедляется время игры. */
-const RC_SHOTS={
-  /* повороты */
-  orbit_whip:{role:'turn',sec:1.3,ramp:[.2,1.4],az:.7,roll:.85,p:[[-44,10,1.15,-7,18],[-18,9,.9,0,18],[36,11,1.15,7,18]]},
-  corkscrew_pass:{role:'turn',sec:1.0,ramp:[.1,1.3],az:.55,roll:.42,p:[[16,6,1.05,-95,13],[40,6,.85,0,13],[22,8,1.05,95,13]]},
-  rear_dutch_roll:{role:'turn',sec:1.25,ramp:[.18,1.4],az:1,roll:.6,p:[[14,7,1.2,-55,13],[8,7,.82,-14,13],[0,8,1.1,32,13]]},
-  rear_rise:{role:'turn',sec:1.25,ramp:[.25,1.2],az:1,roll:1,p:[[30,4,.9,-6,14],[18,13,.95,0,14],[8,30,1.15,4,14]]},
-  crash_zoom:{role:'turn',sec:1.3,ramp:[.05,1.8],az:1,roll:1,p:[[-18,9,1.5,4,14],[-18,9,1.4,0,28],[-18,9,1.35,-3,44]]},
-  door_swipe:{role:'turn',sec:.95,ramp:[.1,1.3],az:.5,roll:1,p:[[14,7,.62,-8,14],[40,6,.5,0,14],[20,7,.62,8,14]]},
-  hero_drift:{role:'turn',sec:1.4,ramp:[.3,1.2],az:1,roll:1,p:[[30,13,1.5,3,17],[20,11,1.25,0,17],[10,9,1.1,-2,17]]},
-  /* старт забега: на обратном отсчёте */
-  dive_down:{role:'open',sec:1.25,ramp:[.2,1.3],az:1,roll:1,p:[[-24,72,2.1,24,14],[-10,24,1,5,14],[0,9,.72,0,14]]},
-  flip_drop:{role:'open',sec:1.25,ramp:[.06,1.4],az:1,roll:1,p:[[-30,55,1.4,180,13],[-8,12,.85,10,13],[0,8,.72,0,13]]},
-  ground_rocket:{role:'open',sec:1.25,ramp:[.06,1.5],az:1,roll:1,p:[[0,3,2.1,0,12],[2,4,.85,0,12],[22,6,.66,6,12]]},
-  front_push_in:{role:'open',sec:1.25,ramp:[.14,1.6],az:1,roll:1,p:[[14,7,2,-9,14],[4,6,.72,-2,14],[0,6,.6,0,14]]}
+/* ═══ CINE: кинокамера (по мотивам пака Car_cam) — ТОЛЬКО когда игрок не управляет: заезд на старте и пауза у ворот.
+   Во время гонки камера всегда погони: дорога впереди не уходит из кадра (см. CAMERA.md).
+   поза: [az°, el°, dist м, roll°, fov°]; az=0 — сзади, 180 — спереди */
+const CINE={t:0,len:3.4,full:true,w:0,seen:false,pose:[0,0,0,0,0],
+  /* три склейки: «встречный наезд» → «низкий проезд сбоку» → «спуск краном в погоню» */
+  SHOTS:[
+    {d:1.15,a:[150,7,10.5,-7,62],b:[132,9,6.6,-2,58]},
+    {d:1.00,a:[82,4,7.2,5,66],b:[58,6,6.2,1,62]},
+    {d:1.25,a:[-44,36,13,-9,66],b:[0,17,10.4,0,61]}]};
+CINE.start=function(full){CINE.t=0;CINE.full=full;CINE.len=full?3.4:1.5;};
+CINE.skip=function(){if(G.mode==='count'&&CINE.t<CINE.len-.45)CINE.t=CINE.len-.45;};
+CINE.sample=function(){
+  const S=CINE.SHOTS,o=CINE.pose;let t=CINE.full?CINE.t:CINE.t+(S[0].d+S[1].d+S[2].d)-CINE.len,i=0;
+  while(i<S.length-1&&t>=S[i].d){t-=S[i].d;i++;}
+  let u=clamp(t/S[i].d,0,1);u=i===S.length-1?u*u*(3-2*u):u*(2-u);
+  for(let c=0;c<5;c++)o[c]=S[i].a[c]+(S[i].b[c]-S[i].a[c])*u;
+  /* в конце — мягкий переход в камеру погони */
+  const x=clamp((CINE.t-(CINE.len-.75))/.75,0,1);CINE.w=1-x*x*(3-2*x);
+  return o;
 };
-const RC={on:false,role:'',id:'',t:0,tIn:.2,tSh:1.2,tOut:.36,Ttot:1.76,g:0,s:-1,fade:1,ab:false,sd:1,keys:null,
-  gi:.22,gj:.78,sSnap:.54,tab:null,h:1/240,tsMin:.26,sh:null,snapped:false,pm:'',azV:0,azL:0,azOn:false,dRoll:0,
-  tkS:0,broken:false,bag:{turn:[],open:[]},last:{turn:'',open:''},q:{ph:0,hang:0,ts:1},out:[0,0,0,0,0],tk:0};
-const _rp=[0,0,0],_RG=[0,0,0,0,0],_RV=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]];
-const RC_DEG=Math.PI/180;
-/* ИНВАРИАНТ КАМЕРЫ (см. CAMERA.md): |az| шота ограничен, чтобы дорога впереди всегда оставалась в кадре */
-const RC_AZMAX={turn:48,open:48};
-const RC_ROLLMAX=14; /* крен камеры в шотах ≤14°: никаких «дрифтовых» наклонов горизонта */
-const rcFov=lens=>clamp(2*Math.atan(18/lens)/RC_DEG,40,92);
-const rcR=d=>4.4+3.2*d;
-RC.reset=function(){RC.on=false;RC.ab=false;RC.fade=1;RC.dRoll=0;RC.azV=0;RC.azOn=false;RC.snapped=false;RC.pm='';RC.g=0;RC.s=-1;RC.tkS=0;RC.q.ph=0;RC.q.ts=1;};
-RC.fail=function(e){try{console.warn('RC: ошибка, кинокамера отключена —',e);}catch(_){}RC.broken=true;RC.on=false;RC.ab=false;RC.fade=1;RC.dRoll=0;RC.azV=0;};
-/* «мешок»: шоты идут вперемешку и не повторяются подряд */
-RC.pick=function(role){
-  const b=RC.bag[role];
-  if(!b.length){
-    const ids=Object.keys(RC_SHOTS).filter(k=>RC_SHOTS[k].role===role);
-    for(let i=ids.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=ids[i];ids[i]=ids[j];ids[j]=t;}
-    for(const k of ids)b.push(k);
-    if(b.length>1&&b[b.length-1]===RC.last[role])b.unshift(b.pop());
-  }
-  const id=b.pop();RC.last[role]=id;return id;
+CINE.orbit=function(t){const o=CINE.pose;o[0]=Math.sin(t*.55)*34+18;o[1]=13+Math.sin(t*.4)*3;o[2]=9.2;o[3]=Math.sin(t*.3)*2;o[4]=62;CINE.w=1;return o;};
+/* применить позу к камере погони (_hp — позиция, _hl — цель; уже в изогнутом мире) */
+CINE.apply=function(cam,pv,dt){
+  const count=G.mode==='count',gate=G.mode==='gate';
+  if(!count&&!gate){CINE.roll=0;if(CINE.fov){CINE.fov=false;cam.fov=fovCur;cam.updateProjectionMatrix();}return;}
+  const o=count?CINE.sample():CINE.orbit(CINE.gt=(CINE.gt||0)+dt),w=CINE.w,P=_hp,Lk=_hl,T=_rp;
+  HL.roadNB(pv,G.y+.3,0,T);
+  let fx=P[0]-T[0],fz=P[2]-T[2];const hl=Math.hypot(fx,fz)||1;fx=-fx/hl;fz=-fz/hl;
+  const az=o[0]*Math.PI/180,el=o[1]*Math.PI/180,R=o[2],ce=Math.cos(el),rx=-fz,rz=fx;
+  const cx=T[0]+R*ce*(-fx*Math.cos(az)+rx*Math.sin(az)),cy=T[1]+R*Math.sin(el),cz=T[2]+R*ce*(-fz*Math.cos(az)+rz*Math.sin(az));
+  const gy=gate?-1.9:(Math.abs(o[0])<40?1.2:.5); /* у ворот корабль выше центра кадра: снизу карточки выбора */
+  P[0]+=(cx-P[0])*w;P[1]+=(cy-P[1])*w;P[2]+=(cz-P[2])*w;
+  Lk[0]+=(T[0]-Lk[0])*w;Lk[1]+=(T[1]+gy-Lk[1])*w;Lk[2]+=(T[2]-Lk[2])*w;
+  CINE.roll=o[3]*Math.PI/180*w;
+  cam.fov=fovCur+(o[4]-fovCur)*w;cam.updateProjectionMatrix();CINE.fov=true;
 };
-RC.start=function(role,tn,forceId){
-  if(RM||RC.broken||RC.on)return false;
-  const id=forceId||RC.pick(role),sh=RC_SHOTS[id];if(!sh)return false;
-  const sd=tn?(tn.dir>=0?1:-1):(Math.random()<.5?1:-1);
-  RC.id=id;RC.role=role;RC.sh=sh;RC.sd=sd;RC.fade=1;RC.ab=false;RC.snapped=false;RC.t=0;RC.g=0;RC.s=-1;RC.azOn=false;RC.azV=0;RC.tkS=0;
-  const azK=role==='turn'?.78:1,rlK=role==='turn'?.8:1; /* повороты: углы мягче, заброс не «выбивает» взгляд */
-  RC.keys=sh.p.map(q=>[sd*clamp(q[0]*sh.az*azK,-RC_AZMAX[role],RC_AZMAX[role]),Math.max(3.5,q[1]),rcR(q[2]),sd*clamp(q[3]*sh.roll*rlK,-RC_ROLLMAX,RC_ROLLMAX),rcFov(q[4])]);
-  const turn=role==='turn';
-  RC.tIn=turn?.5:.22;RC.tOut=turn?.55:.40;RC.gi=turn?.22:.16;RC.gj=turn?.78:.80;
-  /* рампа: ds/dt = rate·v(s), v(s)=floor+(1−floor)·|2s−1|^sharp; rate подбирается так, чтобы шот шёл ровно sec секунд */
-  const fl=sh.ramp[0],sp=sh.ramp[1],v=s=>fl+(1-fl)*Math.pow(Math.abs(2*s-1),sp);
-  let K=0;const NK=200;for(let i=0;i<NK;i++)K+=1/v((i+.5)/NK);K/=NK;
-  const rate=K/sh.sec,h=RC.h,tab=[];let s=0;
-  for(let i=0;s<1&&i<6000;i++){tab.push(s);s+=rate*v(s)*h;}
-  tab.push(1);RC.tab=tab;RC.tSh=(tab.length-1)*h;
-  RC.Ttot=RC.tIn+RC.tSh+RC.tOut;
-  RC.tsMin=clamp(.62+fl*.4,.64,.8); /* слоумо в поворотах лёгкое: скорость не «проваливается» */
-  RC.on=true;
-  return true;
-};
-RC.abort=function(){if(RC.on)RC.ab=true;};
-/* шаг по реальному времени → прогресс g∈[0,1], фаза броска, масштаб времени игры */
-RC.step=function(dt){
-  const q=RC.q;
-  if(RC.ab){
-    RC.fade=Math.max(0,RC.fade-dt*4.5);
-    if(RC.fade<=.01){RC.on=false;RC.ab=false;RC.fade=1;RC.dRoll=0;RC.azV=0;q.ph=0;q.hang=0;q.ts=1;return q;}
-  }else RC.t+=dt;
-  const t=RC.t;let g,s=-1,ph,ts=1,hang=0;
-  if(t<RC.tIn){ph=1;const e=t/RC.tIn;g=RC.gi*e*e*(3-2*e);}
-  else if(t<RC.tIn+RC.tSh){
-    const f=(t-RC.tIn)/RC.h,i=Math.min(RC.tab.length-2,f|0),fr=Math.min(1,f-i);
-    s=RC.tab[i]+(RC.tab[i+1]-RC.tab[i])*fr;g=RC.gi+(RC.gj-RC.gi)*s;
-    ph=s<RC.sSnap?2:3;hang=Math.min(1,s/RC.sSnap);
-    ts=RC.tsMin+(1-RC.tsMin)*Math.pow(Math.abs(2*s-1),RC.sh.ramp[1]);
-  }else if(t<RC.Ttot){const x=(t-RC.tIn-RC.tSh)/RC.tOut;ph=4;g=RC.gj+(1-RC.gj)*(1-(1-x)*(1-x));}
-  else{RC.on=false;RC.fade=1;RC.dRoll=0;RC.azV=0;RC.g=1;q.ph=0;q.hang=0;q.ts=1;return q;}
-  if(RC.role!=='turn'){ph=0;ts=1;}
-  else if(ph>=3&&!RC.snapped){RC.snapped=true;HL.snap();}
-  RC.g=g;RC.s=s;q.ph=ph;q.hang=hang;q.ts=ts;return q;
-};
-/* касательные Катмулла—Рома по узлам g=[0,gi,gm,gj,1]; у начала — разгон (×0.9 от средней скорости), у конца — полная остановка */
-function rcTan(V,Gk,i,c){
-  if(i===0)return 0; /* старт с нулевой скоростью: камера плавно «отрывается» от погони */
-  if(i===4)return 0;
-  return (V[i+1][c]-V[i-1][c])/(Gk[i+1]-Gk[i-1]);
-}
-/* применить кадр к камере погони (_hp — позиция, _hl — цель; уже в изогнутом мире) */
-RC.apply=function(cam,pv,dt){
-  const P=_hp,Lk=_hl,w=RC.fade;
-  if(!RC.keys||!(w>.002))return;
-  HL.roadNB(pv,G.y+.42,0,_rp);
-  let fx=_rp[0]-P[0],fz=_rp[2]-P[2];const hl=Math.hypot(fx,fz);
-  if(!(hl>.5))return;
-  fx/=hl;fz/=hl;
-  const vy=P[1]-_rp[1],R0=Math.hypot(hl,vy),el0=Math.atan2(vy,hl)/RC_DEG,f0=cam.fov;
-  const K=RC.keys,gi=RC.gi,gj=RC.gj,gm=(gi+gj)*.5,g=RC.g,Gk=_RG,V=_RV;
-  Gk[0]=0;Gk[1]=gi;Gk[2]=gm;Gk[3]=gj;Gk[4]=1;
-  V[0][0]=0;V[0][1]=el0;V[0][2]=R0;V[0][3]=0;V[0][4]=f0;
-  for(let j=0;j<3;j++)for(let c=0;c<5;c++)V[j+1][c]=K[j][c];
-  for(let c=0;c<5;c++)V[4][c]=V[0][c];
-  const j=g<gi?0:g<gm?1:g<gj?2:3,dg=Gk[j+1]-Gk[j],t=clamp((g-Gk[j])/dg,0,1),t2=t*t,t3=t2*t;
-  const h00=2*t3-3*t2+1,h10=t3-2*t2+t,h01=-2*t3+3*t2,h11=t3-t2,o=RC.out;
-  for(let c=0;c<5;c++)o[c]=h00*V[j][c]+h10*dg*rcTan(V,Gk,j,c)+h01*V[j+1][c]+h11*dg*rcTan(V,Gk,j+1,c);
-  const az=o[0]*RC_DEG,el=clamp(o[1],(G.biome==='mars'||G.biome==='ocean')?7:3.5,78)*RC_DEG,R=clamp(o[2],4.8,16);
-  const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
-  /* вправо от курса: f × up; «назад» = −f. az>0 — камера уходит вправо от корабля */
-  const rx=-fz,rz=fx,dx=-fx*ca+rx*sa,dz=-fz*ca+rz*sa;
-  /* вес «взгляд на корабль»: чем дальше камера ушла по азимуту — тем жёстче центр кадра на корабле (иначе на забросе он вылетает за край);
-     в ударной части кадра центр — корабль всегда, на самых краях — взгляд погони */
-  const sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);};
-  const tkT=w*Math.max(sm(g/(gi*.8))*sm((1-g)/((1-gj)*.8)),sm((Math.abs(o[0])-3)/18)),dtc=Math.min(.05,dt||.016);
-  /* вес растёт плавно (взгляд не «щёлкает» на корабль), а падает быстрее — к финалу камера погони чистая */
-  RC.tkS+=(tkT-RC.tkS)*(1-Math.exp(-(tkT>RC.tkS?16:40)*dtc));
-  const tk=RC.tkS;RC.tk=tk;
-  const sk=G.shake*(RM?.22:1)*.22*tk;
-  /* композиция: корабль в нижней трети кадра, над ним — дорога и горизонт */
-  const yo=Math.min(2.6,.2*R*Math.tan(clamp(o[4],38,100)*RC_DEG*.5));
-  const cx=_rp[0]+R*ce*dx,cy=_rp[1]+R*se,cz=_rp[2]+R*ce*dz;
-  P[0]+=(cx-P[0])*w+rand(-1,1)*sk;P[1]+=(cy-P[1])*w+rand(-1,1)*sk*.8;P[2]+=(cz-P[2])*w+rand(-1,1)*sk*.6;
-  Lk[0]+=(_rp[0]-Lk[0])*tk;Lk[1]+=(_rp[1]+.1+yo-Lk[1])*tk;Lk[2]+=(_rp[2]-Lk[2])*tk;
-  RC.dRoll=o[3]*RC_DEG*w;
-  const fv=clamp(o[4]+G.fovKick*tk,38,100),nf=f0+(fv-f0)*w;
-  if(Math.abs(cam.fov-nf)>.02){cam.fov=nf;cam.updateProjectionMatrix();}
-  if(RC.azOn)RC.azV=(o[0]-RC.azL)/Math.max(dt||.016,.004);else RC.azV=0;
-  RC.azL=o[0];RC.azOn=true;
-};
+const _rp=[0,0,0];
 HL.fxReset=function(){
-  RC.reset();
   HX.sig=0;HX.vel=0;HX.id=-1;HX.ph=0;HX.tm=0;HX.done=false;HX.warn=false;HX.V=0;HX.Vt=0;
   HX.shipYaw=0;HX.shipX=0;HX.shipPitch=0;HX.shipRoll=0;HX.fov=0;HX.roll=0;HX.ab=0;HX.pf=0;HX.pfOn=false;
   HX.ts=1;HX.slow=0;HX.cine=0;HX.pan=0;HX.lines=0;HX.punch=0;HX.pull=0;HX.lead=0;HX.bend=0;HL.LEAD=.12;
@@ -1944,105 +1875,30 @@ HL.vec=function(v,x,y,z){
   if(!HL.on){v.set(x,y,z);return v;}
   HL.road(x,y,z,_hp);v.set(_hp[0],_hp[1],_hp[2]);return v;
 };
-/* миг, когда корабль «возвращается» на трассу: пружина с перелётом, вспышка, награда */
-HL.snap=function(){
-  G.fovKick=Math.max(G.fovKick,RM?5:12);
-  G.shake=Math.min(1.9,G.shake+.8);
-  HX.punch=1;
-  SFX.whip();vib(38);
-  addScore(150);addCoins(6);G.near++;missionProgress('near',1);
-  popup('НА ВОЛОСКЕ +150','p-record');
-  flash('#cfeeff',.32);
-  try{burst(G.x+HX.shipX,.42,.5,26,[0x9fe8ff,0xffffff,0xb45cff],7,.55,2.2,5);}catch(e){}
-};
-/* покадровое обновление: таблица узлов дороги, «слёт в бездну» (быстрый ритм по времени), производные величины, вид при спуске.
-   ритм броска (реальное время, не зависит от скорости): рывок в сторону 0.20 с → зависание в замедлении 0.34 с →
-   стремительный возврат камеры на дорогу 0.34 с (время разгоняется обратно) → мягкая посадка 0.55 с */
+/* покадровое обновление: таблица узлов дороги, мягкий наклон в виражах, вид при спуске.
+   Корабль всегда там же, где его хитбокс: никаких «слётов», замедлений и ударов после поворота. */
 HL.update=function(dt){
   if(!HL.ok)return;
   HX.dt=dt;
-  const mode=G.mode,run=(mode==='run'),T=HX.T;
-  const S0=Math.max(0,G.dist-G.bossSkip);
+  const mode=G.mode,run=(mode==='run'),S0=Math.max(0,G.dist-G.bossSkip);
   HL.build(S0);
   const tn=run?TRK.turnNear(S0):null;
-  if(tn){
-    if(HX.id!==tn.S0){HX.id=tn.S0;HX.done=false;HX.warn=false;}
-    const L=Math.max(40,tn.S1-tn.S0),u=(S0-tn.S0)/L;
-    if(!HX.warn&&S0>=tn.S0-52){HX.warn=true;popup('РЕЗКИЙ ПОВОРОТ','p-risk');}
-    /* старт: дорога уже заметно уходит в сторону, корабль «не вписался» — и срывается с трассы; камеру берёт RampCam */
-    if(HX.ph===0&&!HX.done&&u>=.20&&u<.60&&!(RC.on&&RC.role==='open')){
-      HX.ph=1;HX.tm=0;HX.done=true;HX.dir=tn.dir;
-      HX.smax=clamp(.46+.12*(tn.mag-1.4),.44,.54)*(RM?.6:1);
-      SFX.abyss();vib(14);
-      G.fovKick=Math.max(G.fovKick,4);
-      RC.start('turn',tn);
-    }
-  }
-  if(!run&&HX.ph!==0){HX.ph=0;HX.tm=0;}
-  /* вступление: на обратном отсчёте камера влетает в кадр вокруг корабля */
-  if(mode==='count'&&RC.pm!=='count'&&RC.start('open',null))SFX.whoosh();
-  RC.pm=mode;
-  if(RC.on&&!(run||mode==='count'))RC.abort();
-  let tgt=0,om=22,ze=.8,tsT=1;
-  const rcTurn=RC.on&&RC.role==='turn';
-  const rq=RC.on?RC.step(dt):null;         /* продвигает кино-кадр (и снимает его при аварийном выходе) */
-  if(rcTurn){
-    /* ритм броска по кривой рампы: заброс камеры и корабля за край → зависание в замедлении → «вжух» возврата → посадка */
-    if(!RC.on||!run){HX.ph=0;HX.tm=0;}
-    else{
-      const sm=-HX.dir*HX.smax;HX.tm+=dt;HX.ph=rq.ph;tsT=rq.ts;
-      if(rq.ph===1){tgt=sm;om=24;ze=.8;}
-      else if(rq.ph===2){tgt=sm*(1+.12*rq.hang);om=9;ze=.9;}
-      else if(rq.ph===3){tgt=0;om=21;ze=.46;}
-      else{tgt=0;om=14;ze=.9;}
-    }
-  }else if(HX.ph>0){
-    HX.tm+=dt;
-    const sm=-HX.dir*HX.smax;
-    if(HX.ph===1){                         /* рывок за край */
-      tgt=sm;om=24;ze=.8;tsT=.5;
-      if(HX.tm>=T.swing){HX.ph=2;HX.tm=0;}
-    }else if(HX.ph===2){                   /* зависание над бездной, время почти стоит */
-      tgt=sm*(1+.12*Math.min(1,HX.tm/T.hang));om=9;ze=.9;tsT=.30;
-      if(HX.tm>=T.hang){HX.ph=3;HX.tm=0;HL.snap();}
-    }else if(HX.ph===3){                   /* «вжух»: камера летит обратно на дорогу с перелётом, время разгоняется */
-      tgt=0;om=21;ze=.46;tsT=1;
-      if(HX.tm>=T.whip){HX.ph=4;HX.tm=0;}
-    }else{                                 /* посадка */
-      tgt=0;om=14;ze=.9;tsT=1;
-      if(HX.tm>=T.settle){HX.ph=0;HX.tm=0;}
-    }
-  }
-  const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;
-  for(let i=0;i<n;i++){const a=-om*om*(HX.sig-tgt)-2*ze*om*HX.vel;HX.vel+=a*h;HX.sig+=HX.vel*h;}
-  HX.sig=clamp(HX.sig,-.95,.95);
-  const sg=HX.sig;
-  HX.ab=clamp(Math.abs(sg)/.5,0,1.2);
-  HX.shipYaw=.16*sg;                      /* нос смотрит в сторону поворота (дрифт), а не наружу */
-  HX.shipX=clamp(sg*1.8,-1.25,1.25);
-  HX.shipPitch=-.13*Math.min(1,Math.abs(sg)/.5);
-  HX.shipRoll=.26*sg;                      /* крен внутрь виража */
-  HX.roll=-.28*sg;
-  /* замедление времени: у кино-кадра — по кривой рампы, иначе резко вниз и плавно обратно */
-  if(!run)HX.ts=1;
-  else if(rcTurn){HX.ts=damp(HX.ts,tsT,30,dt);if(HX.ts>.995)HX.ts=1;}
-  else{HX.ts=damp(HX.ts,tsT,tsT<HX.ts?16:4.5,dt);if(HX.ts>.995)HX.ts=1;}
-  HX.slow=clamp((1-HX.ts)/.65,0,1);
-  /* кино-эффекты: линии скорости, смаз вдоль движения камеры, чёрные полосы, отъезд камеры, опережение взгляда в вираж */
-  const act=(HX.ph>=1&&HX.ph<=3);
-  HX.punch*=Math.exp(-4.2*dt);
-  HX.lines=clamp(.55*HX.ab*(act?1:.4)+HX.punch,0,1)*(RM?.5:1);
-  HX.pan=RM?0:clamp(Math.abs(HX.vel)*.009+Math.abs(RC.azV)*.00025,0,.08);
-  HX.cine=damp(HX.cine,(RM||!act)?0:1,act?14:7,dt);
-  HX.pull=damp(HX.pull,HX.ph>=3?1:0,HX.ph>=3?10:2.2,dt);
+  if(tn&&HX.id!==tn.S0&&S0>=tn.S0-52&&S0<tn.S0){HX.id=tn.S0;popup('ВИРАЖ '+(tn.dir>=0?'▶▶':'◀◀'),'p-jump');SFX.whoosh();}
+  /* изгиб впереди: корабль чуть кренится внутрь, камера приподнимается и смотрит в вираж — дорога открывается дальше */
+  const q=TRK.at(S0+18,_hq),kp=q.kp,kb=Math.abs(TRK.at(S0+30,_hq).kp);
+  const lean=run?clamp(kp/.012,-1,1):0;
+  HX.sig=damp(HX.sig,lean,3.2,dt);
+  HX.shipRoll=-.11*HX.sig;HX.shipYaw=-.05*HX.sig;HX.roll=.05*HX.sig;
+  HX.bend=damp(HX.bend,run?clamp(kb/.012,0,1):0,2.6,dt);
+  HX.pull=(RM?.4:1)*HX.bend;
+  HX.lead=.09*HX.bend;HL.LEAD=Math.min(.23,.13+HX.lead);
+  HX.fov=4*HX.bend;
+  HX.lines=0;HX.punch=0;HX.pan=0;HX.slow=0;HX.ts=1;
+  /* чёрные кино-полосы — только на заезде и у ворот */
+  const cine=(mode==='count'&&CINE.t<CINE.len-.6)||mode==='gate';
+  HX.cine=damp(HX.cine,cine?1:0,8,dt);
   if(!HX.cineEl)HX.cineEl=document.getElementById('cine');
   if(HX.cineEl&&Math.abs(HX.cine-HX.cineW)>.004){HX.cineW=HX.cine;HX.cineEl.style.setProperty('--c',HX.cine.toFixed(3));}
-  /* изгиб впереди: чем он круче, тем шире поле зрения и сильнее камера «ведёт» в поворот; после возврата — ещё чуть сильнее, чтобы вернуть дорогу в кадр */
-  const kb=Math.abs(TRK.at(S0+25,_hq).kp);
-  HX.bend=damp(HX.bend,run?clamp(kb/.012,0,1):0,3,dt);
-  HX.lead=damp(HX.lead,.04*HX.bend+(HX.ph>=3?.07:0),HX.ph>=3?9:2.5,dt);
-  HL.LEAD=Math.min(.23,.12+HX.lead);
-  HX.fov=5*HX.ab+3*HX.bend;
   /* спуск: чем круче уклон на 45 м впереди, тем шире и открытее вид (планеты поднимаются из-за горизонта) */
   const qa=TRK.at(S0+45,_hq);
   HX.Vt=(mode==='menu'||mode==='load')?0:clamp((-qa.ph-.10)/.30,0,1);
@@ -2088,11 +1944,11 @@ HL.camera=function(cam,px,py,pz,lx,ly,lz,roll,dt){
     const fl=Math.hypot(fx,fy,fz)||1,cp=Math.cos(p)*fl;
     _hl[0]=_hp[0]+sh*cp;_hl[1]=_hp[1]+Math.sin(p)*fl;_hl[2]=_hp[2]-ch*cp;
     rot(_hp,_hp);rot(_hl,_hl);
-    if(RC.on){try{RC.apply(cam,pv,dt);}catch(e){RC.fail(e);}}
+    CINE.apply(cam,pv,dt);
   }
   cam.position.set(_hp[0],_hp[1],_hp[2]);
   cam.lookAt(_hl[0],_hl[1],_hl[2]);
-  cam.rotation.z+=roll+(full?0:HX.roll)-HL.frame(0).be*.35+((full||!RC.on)?0:RC.dRoll);
+  cam.rotation.z+=roll+(full?0:HX.roll)-HL.frame(0).be*.35+(full?0:CINE.roll||0);
   return true;
 };
 HL.PF_DN=.6;HL.PF_UP=.8;HL.LEAD=.12;
@@ -2175,7 +2031,7 @@ HL.panic=function(e){
   HX.ph=0;HX.ts=1;HX.slow=0;HX.cine=0;HX.pan=0;HX.lines=0;HX.punch=0;HX.pull=0;HX.lead=0;HX.bend=0;HL.LEAD=.12;
   try{if(HX.cineEl)HX.cineEl.style.setProperty('--c','0');}catch(_){}
   try{if(HX.skyRoot)HX.skyRoot.rotation.y=0;}catch(_){}
-  try{RC.reset();RC.broken=true;}catch(_){}
+  try{CINE.t=CINE.len;}catch(_){}
 };
 const todayKey=()=>new Date().toISOString().slice(0,10);
 function dailySeed(){const key=todayKey();let s=0;for(let i=0;i<key.length;i++)s=(Math.imul(s,31)+key.charCodeAt(i))|0;return s^0x5bd1e995;}
@@ -2946,10 +2802,10 @@ function autoQuality(dt){
 
 /* ═══════════════ GAME DATA ═══════════════ */
 const DIFFS={
-  zen:{label:'ДЗЕН',base:18,max:36,r0:1.25,r1:.85,hull:99,desc:'Без гибели. Тренировка и созерцание.',zen:true},
-  calm:{label:'СПОКОЙНЫЙ',base:22,max:47,r0:1.08,r1:.68,hull:3,desc:'3 корпуса, мягкий разгон, редкие ловушки.'},
-  norm:{label:'СТАНДАРТ',base:28,max:66,r0:.94,r1:.54,hull:2,desc:'2 корпуса. Классический баланс.'},
-  wild:{label:'БЕЗУМНЫЙ',base:35,max:86,r0:.82,r1:.44,hull:1,desc:'1 корпус. Максимальная плотность. Реакция на пределе.'}
+  zen:{label:'ДЗЕН',base:18,max:32,r0:1.25,r1:.85,hull:99,desc:'Без гибели. Тренировка и созерцание.',zen:true},
+  calm:{label:'СПОКОЙНЫЙ',base:22,max:40,r0:1.08,r1:.68,hull:3,desc:'3 корпуса, мягкий разгон, редкие ловушки.'},
+  norm:{label:'СТАНДАРТ',base:28,max:52,r0:.94,r1:.54,hull:2,desc:'2 корпуса. Классический баланс.'},
+  wild:{label:'БЕЗУМНЫЙ',base:35,max:64,r0:.82,r1:.44,hull:1,desc:'1 корпус. Максимальная плотность. Реакция на пределе.'}
 };
 const SKINS=[
   {name:'ОРБИТА',cost:0,accent:0x22e0ff,trail:0xff3fc4,hull:0x3c4a78,paint:0x34206c},
@@ -3013,7 +2869,7 @@ const TUNE=[
 ];
 let tune=Object.assign({own:{},on:{}},LS.get('hl3_tune',{}));
 let upg=Object.assign({tank:0,magnet:0,dash:0,armor:0,regen:0,agile:0,coin:0,power:0,launch:0,insul:0},LS.get('hl3_upg',{}));
-const dashCooldown=()=>Math.max(1.2,4.2-.5*upg.dash-PMOD('wings'));
+const dashCooldown=()=>Math.max(1.2,4.2-.5*upg.dash-PMOD('wings'))*(modN('dash')?.5:1);
 function PMOD(k){try{return MON.pmod(k);}catch(e){return 0;}}
 const bestKey=()=>dailyRun?('D'+todayKey()+'_'+diffKey):diffKey;
 const DAILY_POOL=[
@@ -5797,7 +5653,7 @@ function applyBiome(b){
 }
 
 /* ═══════════════ STATE ═══════════════ */
-const SPAWN_Z=-250,KILL_Z=18,SHIP_BASE=.58,JUMP_V=12.4,GRAV=33;
+const SPAWN_Z=-250,KILL_Z=18,SHIP_BASE=.58,JUMP_V=13.8,GRAV=40.7,FALL_G=60,DIVE_V=34;
 const G={mode:'load',t:0,dist:0,distNoHit:0,score:0,speed:24,effSpeed:24,sector:1,heat:0,mult:1,maxMult:1,
   orbsGot:0,shield:false,invuln:0,ts:1,shake:0,lane:1,x:0,vx:0,y:SHIP_BASE,vy:0,grounded:true,jumpBuf:0,
   jumpHold:0,jumpHeld:false,coyote:0,sliding:false,slideT:0,dive:false,boost:0,boosting:false,
@@ -5849,7 +5705,7 @@ function resetRun(){
   const hullN=D.hull+(D.zen?0:(upg.armor>=3?1:0));
   Object.assign(G,{maxSpd:0,dist:0,distNoHit:0,score:0,speed:D.base,effSpeed:D.base,sector:1,heat:0,mult:1,maxMult:1,
     orbsGot:0,shield:upg.armor>=1,invuln:0,ts:1,shake:0,lane:1,x:0,vx:0,y:SHIP_BASE,vy:0,grounded:true,jumpBuf:0,
-    jumpHold:0,jumpHeld:false,coyote:0,sliding:false,slideT:0,dive:false,boost:12*(upg.launch||0),boosting:false,
+    jumpHold:0,jumpHeld:false,coyote:0,sliding:false,slideT:0,dive:false,boost:12*(upg.launch||0),boosting:false,mods:{},smashed:0,usedD:false,bv:0,surge:0,resume:0,gatePend:0,gateT:0,
     spawnAcc:0,nextGap:28,patCount:0,pickT:lr(14,20),forcePick:null,recordLive:false,cdT:0,cdStage:-1,
     deathT:0,heatGrace:0,trailAcc:0,dmgPulse:0,hull:hullN,maxHull:hullN,hitTaken:false,boostCount:0,
     magnet:0,x2:0,slow:0,clean:0,near:0,camRoll:0,
@@ -5871,16 +5727,22 @@ function resetRun(){
 const LOCSEC={ocean:2,yard:3,mars:4,asteroid:6};
 let startLoc=LS.get('hl3_loc','auto');if(!LOCSEC[startLoc])startLoc='auto';
 let previewRun=false;
-function startRun(){ensureAudio();engineOn();setMode('count');resetRun(); /*HT328:B6*/
+function startRun(){const fromMenu=G.mode==='menu';ensureAudio();engineOn();setMode('count');resetRun(); /*HT328:B6*/
   previewRun=false;
   if(startLoc!=='auto'&&!dailyRun&&LOCSEC[startLoc]){const k=LOCSEC[startLoc];previewRun=true;G.bossSkip=-TRK.secStart(k);G.sector=k;G.best=0;
     setTheme(themeFor(startLoc,k),true);applyBiome(startLoc);}
   try{MON.applyCons();}catch(e){}
-  $('cdNum').textContent='3';$('cdNum').classList.remove('tick');void $('cdNum').offsetWidth;$('cdNum').classList.add('tick');}
-function doPause(){if(G.mode!=='run'&&G.mode!=='count')return;bankCoins();setMode('pause');
+  prefill();
+  /* заезд: из меню — полная сцена, повтор — короткий разворот в погоню */
+  CINE.start(fromMenu&&!RM);G.cdStage=-1;$('cdNum').textContent='';
+  $('icSec').textContent='СЕКТОР '+String(G.sector).padStart(2,'0');
+  $('icName').textContent=(INTRO_NAME[G.biome]||'ГИПЕРТРАССА')+(dailyRun?' · ТРАССА ДНЯ':'');
+  document.body.classList.add('intro');SFX.whoosh();}
+function doPause(){if(G.mode!=='run'&&G.mode!=='count')return;bankCoins();G.pausedFrom=G.mode;document.body.classList.remove('intro');setMode('pause');
   $('pauseScore').innerHTML='ТЕКУЩИЙ СЧЁТ<b>'+fmt(G.score)+'</b>';}
-function doResume(){if(G.mode!=='pause')return;setMode('run');}
-function toMenu(){bankCoins();resetRun();setMode('menu');updateMenuChips();buildSkinRow();buildUpgRow();dailyUI();}
+function doResume(){if(G.mode!=='pause')return;setMode(G.pausedFrom==='count'?'count':'run');} /* пауза на заезде не съедает отсчёт */
+const INTRO_NAME={lane:'НЕОНОВАЯ МАГИСТРАЛЬ',ocean:'ДОРОГА НАД ОКЕАНОМ',yard:'ЗАБРОШЕННАЯ ВЕРФЬ',mars:'МАРСИАНСКИЙ ПЕРЕГОН',asteroid:'ПОЯС АСТЕРОИДОВ'};
+function toMenu(){document.body.classList.remove('intro');bankCoins();resetRun();setMode('menu');updateMenuChips();buildSkinRow();buildUpgRow();dailyUI();}
 /* ═══════════ ЭКОНОМИКА МОНЕТ ⚡ ═══════════
    монеты капают по ходу забега (орбы, чистые манёвры, near-miss, кольца, сектора, цели, боссы), конвертер даёт +12%/ур.;
    в хранилище они переносятся при смене сектора, паузе, выходе и в конце забега — смерть ничего не отнимает. */
@@ -6055,14 +5917,21 @@ function pickPattern(){
 }
 const PF={ring:pRing,ring2:pRing2,ringw:pRingWalls,single:pSingle,double:pDouble,hurdle:pHurdle,gate:pGate,over:pOver,mixed:pMixed,
   slalom:pSlalom,combo:pCombo,orbs:pOrbs,mover:pMover,pulse:pPulse,rock:pRock};
-function spawnPattern(){
+/* трасса заполнена ещё до отсчёта: первые орбы — через мгновение после старта, а не через 10 секунд */
+function prefill(){
+  let z=-92,guard=0;
+  while(z>SPAWN_Z&&guard++<12){spawnPattern(z);z-=G.nextGap;}
+  G.spawnAcc=0;G.nextGap=Math.max(0,SPAWN_Z-z);
+}
+function spawnPattern(zAt){
+  const at=zAt===undefined?SPAWN_Z:zAt;
   let len;
   {const s0=Math.max(0,G.dist-G.bossSkip);
    /* на крутых склонах, поворотах и за гребнем не ставим препятствия: только орбы */
-   if(TRK.quiet(s0+250)||TRK.quiet(s0+290)){len=pOrbs(SPAWN_Z);G.patCount++;G.spawnAcc=0;G.nextGap=len+22+lr(0,6);return;}}
-  if(G.patCount<4)len=[pOrbs,pSingle,pHurdle,pOrbs][G.patCount](SPAWN_Z);
-  else if(G.forcePick)len=pPick(SPAWN_Z);
-  else len=PF[pickPattern()](SPAWN_Z);
+   if(TRK.quiet(s0-at)||TRK.quiet(s0-at+40)){len=pOrbs(at);G.patCount++;G.spawnAcc=0;G.nextGap=len+22+lr(0,6);return;}}
+  if(G.patCount<4)len=[pOrbs,pSingle,pHurdle,pOrbs][G.patCount](at);
+  else if(G.forcePick)len=pPick(at);
+  else len=PF[pickPattern()](at);
   G.patCount++;G.spawnAcc=0;
   const D=DIFFS[diffKey],prog=Math.min(1,(secEq()-1)/7);
   G.nextGap=len+Math.max(15,G.effSpeed*lerp(D.r0,D.r1,prog))+lr(0,6);
@@ -6125,7 +5994,7 @@ function updateBonusRow(){
   const html=r.join('');
   if($('bonusRow').innerHTML!==html)$('bonusRow').innerHTML=html;
 }
-function addScore(n){G.score+=n*(G.x2>0?2:1);}
+function addScore(n){G.score+=n*(G.x2>0?2:1)*(1+.25*modN('mult'));}
 function addHeat(n){
   G.heat=clamp(G.heat+n,0,44);G.heatGrace=1.0;
   const m=Math.min(8,1+Math.floor(G.heat/6));
@@ -6156,25 +6025,77 @@ function dash(dir){
 function dashAuto(){dash(G.lane===0?1:G.lane===2?-1:(G.lastDir||1));}
 function jump(){
   if(G.mode!=='run'&&G.mode!=='count')return;
+  if(!G.grounded&&G.coyote<=0&&modN('djump')&&!G.usedD){G.usedD=true;G.dive=false;G.jk=airK();G.vy=JUMP_V*.85*G.jk;SFX.jump();burst(G.x,G.y-.2,.4,14,[0x2affc8,0xffffff],5,.45,2,4);return;}
   if(G.grounded||G.coyote>0){
-    G.sliding=false;G.slideT=0;G.vy=JUMP_V;G.grounded=false;G.coyote=0;
-    G.jumpHold=.20;G.jumpHeld=true;SFX.jump();
+    G.sliding=false;G.slideT=0;G.jk=airK();G.vy=JUMP_V*G.jk;G.grounded=false;G.coyote=0;SFX.jump();
     burst(G.x,.16,.5,12,[0x8b5cf6,0x22e0ff],4.5,.55,2.1,8);
   }else G.jumpBuf=.2;
 }
-function jumpRelease(){G.jumpHeld=false;G.jumpHold=0;}
+function jumpRelease(){}
+const modN=id=>(G&&G.mods&&G.mods[id])||0;
+const MODS=[
+  {id:'magnet',ico:'◎',name:'МАГНИТНОЕ ПОЛЕ',d:'орбы сами летят в корабль издалека',max:2},
+  {id:'shield',ico:'⬡',name:'КОНТУР ЩИТА',d:'щит сейчас и новый у каждых ворот',max:1},
+  {id:'armor',ico:'✚',name:'БРОНЯ',d:'+1 к корпусу и полный ремонт',max:2},
+  {id:'mult',ico:'×',name:'УСИЛИТЕЛЬ СЧЁТА',d:'+25% ко всем очкам',max:3},
+  {id:'tank',ico:'⚡',name:'ДОЛГИЙ ФОРСАЖ',d:'таран тратит энергию на 30% медленнее',max:2},
+  {id:'ram',ico:'◆',name:'ТРОФЕЙНЫЙ ТАРАН',d:'+3 монеты за каждое снесённое препятствие',max:2},
+  {id:'djump',ico:'⇈',name:'ДВОЙНОЙ ПРЫЖОК',d:'второй прыжок прямо в воздухе',max:1},
+  {id:'dash',ico:'⇆',name:'БЫСТРЫЙ РЫВОК',d:'перезарядка рывка вдвое короче',max:1},
+  {id:'charge',ico:'☢',name:'РЕАКТОР',d:'энергия форсажа копится сама',max:2}
+];
+let gateOpts=[];
+function openGate(){
+  const zen=DIFFS[diffKey].zen;
+  const pool=MODS.filter(m=>modN(m.id)<m.max&&!(zen&&(m.id==='armor'||m.id==='shield')));
+  if(!pool.length)return;
+  for(let i=pool.length-1;i>0;i--){const j=(Math.random()*(i+1))|0,t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  gateOpts=pool.slice(0,3);
+  if(G.boosting)endBoost();
+  G.gateT=0;CINE.gt=0;shipG.visible=true;setMode('gate');
+  $('gateSec').textContent='СЕКТОР '+String(G.sector).padStart(2,'0')+' · КОНТРОЛЬНЫЕ ВОРОТА';
+  $('gateCards').innerHTML=gateOpts.map((m,i)=>`<button class="gcard" data-i="${i}"><i>${m.ico}</i><span><b>${m.name}${m.max>1?' '+'I'.repeat(modN(m.id)+1):''}</b><small>${m.d}</small></span></button>`).join('');
+  $('gateCards').querySelectorAll('.gcard').forEach(b=>b.addEventListener('click',()=>pickMod(+b.dataset.i)));
+  bankCoins();SFX.mission();vib(20);
+}
+function pickMod(i){
+  if(G.mode!=='gate'||!gateOpts[i]||G.gateT<.6)return; /* защита от случайного касания на лету */
+  const m=gateOpts[i];G.mods[m.id]=modN(m.id)+1;
+  if(m.id==='armor'){G.maxHull++;G.hull=G.maxHull;}
+  if(modN('shield'))G.shield=true;
+  G.invuln=Math.max(G.invuln,2);G.resume=1;G.jumpBuf=0;
+  setMode('run');buildHull();updateBonusRow();updateGateHud(true);
+  popup(m.name,'p-record');SFX.pickup();flash('rgba(120,220,255,.3)',.2);
+}
+let gateHudT=-1;
+function updateGateHud(force){
+  const left=Math.max(0,Math.ceil((TRK.secStart(G.sector+1)-(G.dist-G.bossSkip))/10)*10);
+  if(!force&&left===gateHudT)return;gateHudT=left;
+  $('gateDist').textContent=G.boss?'':((G.sector+1)%5===0?'ДО ДРЕДНОУТА ':'ДО ВОРОТ ')+left+' М';
+  $('modRow').innerHTML=MODS.filter(m=>modN(m.id)).map(m=>`<i title="${m.name}">${m.ico}${modN(m.id)>1?'<sup>'+modN(m.id)+'</sup>':''}</i>`).join('');
+}
+/* чем быстрее летим, тем «тяжелее» корабль: высота прыжка та же, а пролёт по дороге не растягивается */
+function airK(){const D=DIFFS[diffKey];return 1+.22*clamp((G.effSpeed-D.base)/(D.max-D.base),0,1.1);}
 function slide(){
   if(G.mode!=='run'&&G.mode!=='count')return;
   if(G.grounded){if(!G.sliding){G.sliding=true;G.slideT=.66;SFX.slide();
     burst(G.x,.2,.7,10,[0xb45cff,0x8b5cf6],3.4,.45,1.7,6);}}
-  else{G.vy=Math.min(G.vy,-19);G.dive=true;}
+  else{G.vy=Math.min(G.vy,-DIVE_V);G.dive=true;G.jumpBuf=0;SFX.slide();} /* «вниз» в воздухе роняет на дорогу за ~0.07 с */
 }
 function toggleBoost(){
   if(G.mode!=='run')return;
-  if(G.boosting){G.boosting=false;SFX.boostOff();return;}
+  if(G.boosting){endBoost();return;}
   if(G.boost>=25){G.boosting=true;G.boostCount++;SFX.boostOn();flash('rgba(255,176,32,.45)',.20);vib(26);
-    popup('ФОРСАЖ!','p-boost');missionProgress('boosts',1);}
+    popup('ФОРСАЖ · ТАРАН!','p-boost');missionProgress('boosts',1);}
   else SFX.deny();
+}
+function endBoost(){if(!G.boosting)return;G.boosting=false;SFX.boostOff();G.invuln=Math.max(G.invuln,.7);} /* миг защиты после тарана */
+/* таран: на форсаже корабль сносит всё на своём пути */
+function smash(o){
+  o.active=false;o.g.visible=false;
+  const b=60*G.mult;addScore(b);addCoins(2+3*modN('ram'));G.smashed++;popup('СНЁС +'+b,'p-boost');
+  burst(o.x,o.type==='hurdle'?.8:1.4,o.g.position.z,24,[0xffb020,0xffffff,0x22e0ff],10,.6,2.6,4);
+  G.shake=Math.min(1.4,G.shake+(RM?.04:.3));G.fovKick=Math.max(G.fovKick,3);SFX.shieldBreak();vib(24);
 }
 function activatePick(kind){
   SFX.pickup();vib(18);
@@ -6380,10 +6301,10 @@ function shipPhysics(dt){
   if(Math.abs(dx)<.006&&Math.abs(G.vx)<.05){G.x=tx;G.vx=0;}
   /* vertical */
   if(!G.grounded){
-    if(G.jumpHeld&&G.jumpHold>0&&G.vy>0){G.vy+=26*dt;G.jumpHold-=dt;}
-    G.y+=G.vy*dt;G.vy-=GRAV*dt;
+    const jk=G.jk||1,g=(G.vy>0?GRAV:FALL_G)*jk*jk;
+    G.y+=G.vy*dt-.5*g*dt*dt;G.vy-=g*dt;
     if(G.y<=SHIP_BASE){
-      G.y=SHIP_BASE;G.vy=0;G.grounded=true;G.coyote=0;
+      G.y=SHIP_BASE;G.vy=0;G.grounded=true;G.coyote=0;G.usedD=false;
       G.shake=Math.min(1.4,G.shake+(RM?.02:.09));SFX.land();
       burst(G.x,.16,.4,10,[0x8b5cf6,0x6d28d9],4,.45,1.9,8);
       if(G.dive){G.dive=false;G.sliding=true;G.slideT=.48;SFX.slide();
@@ -6486,6 +6407,7 @@ function ringTick(o,z,sx,sy){
     /* соседняя полоса: кольцо не мешает (крылья проходят мимо) */
   }else if(sy>4.4&&Math.abs(dx)<1.6){
     /* перелетел поверх кольца: без штрафа и без бонуса */
+  }else if(G.boosting){o.hit=true;smash(o);
   }else if(!(G.invuln>0||G.ghost>0)){
     o.hit=true;takeHit(o);
   }
@@ -6533,10 +6455,10 @@ function collisions(){
       let hit=false;
       if(o.type==='wall'||o.type==='mover'||o.type==='pulse')hit=Math.abs(sx-o.x)<1.36;
       else if(o.type==='hurdle')hit=Math.abs(sx-o.x)<1.36&&sy<1.24;
-      else if(o.type==='rock')hit=Math.abs(sx-o.x)<1.4&&(o.baseY<1.5?Math.abs(sy-o.g.position.y)<1.5:!(G.sliding&&G.grounded));
+      else if(o.type==='rock')hit=Math.abs(sx-o.x)<1.4&&(o.baseY<1.5?Math.abs(sy-o.g.position.y)<1.25:!(G.sliding&&G.grounded));
       else if(o.type==='gate')hit=sy<1.32;
       else hit=!(G.sliding&&G.grounded);
-      if(hit&&!o.hit){o.hit=true;takeHit(o);if(G.mode!=='run')return;}
+      if(hit&&!o.hit){o.hit=true;if(G.boosting){smash(o);continue;}takeHit(o);if(G.mode!=='run')return;}
     }
     if(!o.passed&&z>1.7){
       o.passed=true;
@@ -6553,8 +6475,8 @@ function collisions(){
       }
     }
   }
-  const magRr=(G.magnet>0?14:2.6)+Math.min(5,G.effSpeed*.05); /* радиус магнита растёт со скоростью (v3.46) */
-  const magR=G.magnet>0?magRr*magRr:(G.boosting?22:7); /* без бонуса «Магнит» орбы почти не притягиваются (радиус ~2.6 м) */
+  const magRr=(G.magnet>0?14:2.6+1.6*modN('magnet'))+Math.min(5,G.effSpeed*.05); /* радиус магнита растёт со скоростью (v3.46) */
+  const magR=G.magnet>0?magRr*magRr:Math.max(G.boosting?22:7,modN('magnet')*24); /* без бонуса «Магнит» орбы почти не притягиваются (радиус ~2.6 м) */
   for(const o of orbs){
     if(!o.active)continue;
     const p=o.g.position;
@@ -6596,7 +6518,7 @@ function collisions(){
   }
 }
 /* v3.50: обучение — подсказки только в первых двух забегах (ТЕСТ/трасса дня не считаются) */
-const TUT=[[25,'СВАЙП ◀ ▶ — СМЕНА ПОЛОСЫ'],[110,'СВАЙП ▲ — ПРЫЖОК · ▼ — ПОДКАТ'],[230,'⇆ РЫВОК — ПРОСКОЧИТЬ ПРЕПЯТСТВИЕ'],[360,'ФОРСАЖ — КНОПКА СПРАВА, КОГДА ШКАЛА ПОЛНА']];
+const TUT=[[25,'СВАЙП ◀ ▶ — СМЕНА ПОЛОСЫ'],[110,'СВАЙП ▲ — ПРЫЖОК · ▼ — ПОДКАТ'],[230,'⇆ РЫВОК — ПРОСКОЧИТЬ ПРЕПЯТСТВИЕ'],[360,'ФОРСАЖ — ТАРАН: СНОСИТ ПРЕПЯТСТВИЯ']];
 let tutI=0;
 function tutTick(){
   if(TOT.runs>=2||dailyRun||previewRun){return;}
@@ -6606,14 +6528,17 @@ function runSim(dt){
   tutTick();
   const D=DIFFS[diffKey];
   const slowK=G.slow>0?.52:1;
-  G.speed=Math.min(D.max,D.base+G.dist*(D.max-D.base)/2700);
-  if(G.boosting){G.boost-=27*dt*(1-PMOD('engine'));if(G.boost<=0){G.boost=0;G.boosting=false;SFX.boostOff();}}
+  G.speed=D.base+(D.max-D.base)*(1-Math.exp(-G.dist/1700)); /* разгон плавно выходит на потолок */
+  if(G.boosting){G.boost-=30*dt*(1-PMOD('engine'))*(1-.3*modN('tank'));if(G.boost<=0){G.boost=0;endBoost();}}
   /* v3.46: форсаж и замедление включаются/выключаются плавно (раньше скорость менялась скачком) */
-  G.bk=G.bk===undefined?1:G.bk;G.sk=G.sk===undefined?1:G.sk;
+  G.bv=G.bv||0;G.sk=G.sk===undefined?1:G.sk;
   if(G.surge>0)G.surge-=dt;
-  G.bk+=((G.surge>0?(G.boosting?1.8:1.62):G.boosting?1.52:1)-G.bk)*Math.min(1,dt*(G.surge>0?7:G.boosting?5:2.2));
+  /* надбавка к крейсерской — фиксированная и берётся наибольшая: таран +16, стрелки +12 */
+  const add=G.boosting?16:G.surge>0?12:0;
+  G.bv+=(add-G.bv)*Math.min(1,dt*(add>G.bv?6:2.4));
   G.sk+=(slowK-G.sk)*Math.min(1,dt*4);
-  G.effSpeed=G.speed*G.bk*G.sk;
+  if(modN('charge')&&!G.boosting)G.boost=Math.min(100,G.boost+2.2*modN('charge')*dt);
+  G.effSpeed=(G.speed+G.bv)*G.sk;
   const dz=G.effSpeed*dt;
   G.dist+=dz;if(!G.hitTaken)G.distNoHit+=dz;
   padTick(dz);
@@ -6655,6 +6580,7 @@ function runSim(dt){
     const boss=ns%5===0&&!G.bossSeen[ns];
     if(boss){G.bossSeen[ns]=true;startBoss(ns);}
     else{
+      G.gatePend=1.1;
       banner('СЕКТОР '+String(ns).padStart(2,'0'),nb==='asteroid'?'астероидное поле · держись центра':nb==='yard'?'ЗАБРОШЕННАЯ ВЕРФЬ · краны, остовы, обломки':nb==='mars'?'МАРС · красная пустыня на закате':nb==='ocean'?'ОКЕАН · дорога над морем':'скорость растёт · бонус +250','',2.2);
       SFX.sector();
     }
@@ -6663,7 +6589,8 @@ function runSim(dt){
   if(!G.recordLive&&G.best>0&&G.score>G.best){
     G.recordLive=true;banner('РЕКОРД ПОБИТ!','так держать','gold',2);SFX.record();checkAchs();
   }
-  refreshHUD(false);
+  refreshHUD(false);updateGateHud(false);
+  if(G.gatePend>0&&!G.boss){G.gatePend-=dt;if(G.gatePend<=0){G.gatePend=0;openGate();}}
 }
 function updateCamera(dt){
   let fovT;
@@ -6738,23 +6665,33 @@ function frame(now){
         emitTrail(dt,16);updateTrail(11*dt,.6);
         break;
       case 'count':{
-        G.cdT+=dt;const st=Math.min(3,Math.floor(G.cdT/.62));
-        if(st!==G.cdStage){G.cdStage=st;
-          if(st<3){$('cdNum').textContent=String(3-st);$('cdNum').classList.remove('tick');
-            void $('cdNum').offsetWidth;$('cdNum').classList.add('tick');SFX.beep();}
-          else{setMode('run');banner('ГОНКА!','','green',1);SFX.go();refreshHUD(true);}}
-        const dz=DIFFS[diffKey].base*.34*dt;
-        worldScroll(dz);shipPhysics(dt);emitTrail(dt,36);updateTrail(dz,.8);
+        G.cdT+=dt;CINE.t=Math.min(CINE.len,CINE.t+dt);
+        const step=CINE.full?.7:.45,t0=CINE.len-3*step,st=CINE.t<t0?-1:Math.min(3,Math.floor((CINE.t-t0)/step+1e-6));
+        const done=CINE.t>=CINE.len-1e-4;
+        if(!done&&st!==G.cdStage&&st>=0&&st<3){G.cdStage=st;$('cdNum').textContent=String(3-st);$('cdNum').classList.remove('tick');
+          void $('cdNum').offsetWidth;$('cdNum').classList.add('tick');SFX.beep();}
+        const u=CINE.t/CINE.len,dz=DIFFS[diffKey].base*(.3+.8*u*u)*dt; /* корабль набирает ход прямо во время сцены */
+        G.effSpeed=DIFFS[diffKey].base*(.3+.8*u*u);
+        worldScroll(dz);G.spawnAcc+=dz;shipPhysics(dt);emitTrail(dt,36);updateTrail(dz,.8);
+        if(u>.75)document.body.classList.remove('intro');
+        if(done){setMode('run');document.body.classList.remove('intro');$('cdNum').textContent='';
+          G.effSpeed=DIFFS[diffKey].base;G.surge=1.3;G.fovKick+=9;G.shake+=.35; /* стартовый рывок */
+          banner('ГОНКА!','','green',1);SFX.go();SFX.boostOn();flash('rgba(120,220,255,.35)',.25);vib(35);refreshHUD(true);}
         break;}
       case 'run':
         /* хитстоп: симуляция замирает на 60–70 мс; bullet-time: замедление при near-miss */
         if(G.hitstop>0){G.hitstop-=dt;}
         else{ /* скорость игры не зависит от FPS: долгий кадр режем на подшаги ≤.034 (раньше при <29 FPS игра шла в замедлении) */
-          const tot=Math.min(.1,raw)*Math.min(G.bt>0?.45:1,HX.ts),n=Math.max(1,Math.ceil(tot/.034));
+          G.resume=Math.max(0,(G.resume||0)-dt*.9); /* после ворот время мягко разгоняется */
+          const tot=Math.min(.1,raw)*Math.min(G.bt>0?.45:1,1-.6*G.resume),n=Math.max(1,Math.ceil(tot/.034));
           for(let i=0;i<n&&G.mode==='run';i++)runSim(tot/n);
         }
         G.bt=Math.max(0,G.bt-dt);
         engineSet(true);break;
+      case 'gate':
+        G.gateT+=dt;$('gateBar').style.transform='scaleX('+clamp(1-G.gateT/12,0,1)+')';
+        if(G.gateT>=12)pickMod(0);
+        break;
       case 'dying':
         G.ts+=(0.13-G.ts)*Math.min(1,dt*7);
         worldScroll(G.speed*G.ts*dt);G.deathT+=dt;
@@ -6784,6 +6721,8 @@ function frame(now){
 
 /* ═══════════════ INPUT ═══════════════ */
 addEventListener('keydown',e=>{
+  if(G.mode==='gate'){if(/^(Digit|Numpad)[123]$/.test(e.code))pickMod(+e.code.slice(-1)-1);return;}
+  if(G.mode==='count'&&(e.code==='Enter'))CINE.skip();
   const k=e.code;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(k))e.preventDefault();
   ensureAudio();
@@ -7807,7 +7746,7 @@ function swJump(s,now,e){
   jump();s.fired=true;s.vt=now;s.x=e.clientX;s.y=e.clientY;s.ph=[{y:e.clientY,x:e.clientX,t:now}];
   clearTimeout(s.jt);s.jt=setTimeout(jumpRelease,170);
 }
-$('cv').addEventListener('pointerdown',e=>{swipes.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,t:performance.now(),fired:false,jt:0,vt:0,hdir:0,ph:[]});});
+$('cv').addEventListener('pointerdown',e=>{const skip=G.mode==='count'&&CINE.t<CINE.len-.5;if(skip)CINE.skip();swipes.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,t:performance.now(),fired:skip,jt:0,vt:0,hdir:0,ph:[]});});
 $('cv').addEventListener('pointermove',e=>{
   const s=swipes.get(e.pointerId);
   if(!s||(G.mode!=='run'&&G.mode!=='count'))return;
@@ -7933,7 +7872,7 @@ MON.offerRevive=function(){
 MON.revive=function(){
   S.revN++;MON.save();MON.revived=true;
   obstacles.forEach(o=>{if(o.active&&o.g.position.z>-70){o.active=false;o.g.visible=false;}});
-  G.bk=1;G.sk=1;G.hull=1;G.maxHull=Math.max(G.maxHull,1);G.shield=false;G.invuln=3;G.ts=1;G.deathT=0;G.boosting=false;G.surge=0;G.hitstop=0;G.slow=0;G.x=LANES[1];G.lane=1;G.vx=0;G.y=SHIP_BASE;G.vy=0;G.grounded=true;
+  G.bv=0;G.sk=1;G.hull=1;G.maxHull=Math.max(G.maxHull,1);G.shield=false;G.invuln=3;G.ts=1;G.deathT=0;G.boosting=false;G.surge=0;G.hitstop=0;G.slow=0;G.x=LANES[1];G.lane=1;G.vx=0;G.y=SHIP_BASE;G.vy=0;G.grounded=true;
   shipG.visible=true;shipShadow.visible=true;if(shipGlow)shipGlow.visible=true;shipLight.intensity=.7;
   buildHull();setMode('run');banner('ПРОДОЛЖАЕМ!','',"green",1.2);SFX.go&&SFX.go();
 };
