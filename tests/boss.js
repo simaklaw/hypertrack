@@ -13,7 +13,8 @@ const info=await p.evaluate(async()=>{const T=window.__T,G=T.G;while(G.mode!=='r
   G.invuln=0;T.startBoss(5);const seen={};let t0=performance.now();
   while(performance.now()-t0<60000&&G.boss&&G.boss.phase!=='dying'){G.invuln=999;G.boss.gap=Math.min(G.boss.gap,.2);
     if(G.boss.hp>G.boss.hpMax/2+0&&G.boss.t>6)G.boss.hp=Math.floor(G.boss.hpMax/2)+1; /* ускоряем до ярости */
-    for(const a of G.boss.active)seen[a.k]=1;await new Promise(r=>setTimeout(r,60));}
+    for(const a of G.boss.active)seen[a.k]=1;
+    if(Object.keys(seen).length<3&&G.boss.phase==='fight')G.boss.hp=Math.max(1,Math.floor(G.boss.hpMax/2)); /* дредноут не погибает, пока не увидим три вида атак */await new Promise(r=>setTimeout(r,60));}
   return {seen:Object.keys(seen),enr:G.boss?G.boss.enr:'done',hp:G.boss?G.boss.hp:0,mode:G.mode};});
 console.log(JSON.stringify(info),errs.join('|')||'NO ERRORS');
 if(errs.length||info.seen.length<3){console.log('FAIL: boss');process.exitCode=1;}else console.log('OK: boss');await b.close();})();

@@ -20,7 +20,7 @@ await p.evaluate(()=>{document.querySelector('#mTabs button[data-t=fly]').click(
 await p.getByText('СТАРТ',{exact:true}).first().click();
 const r=await p.evaluate(async()=>{const T=window.__T,G=T.G;const w=ms=>new Promise(r=>setTimeout(r,ms));
  const w0=performance.now();while(G.mode!=='run'&&performance.now()-w0<20000)await w(100);
- G.dist=500;G.invuln=0;G.shield=false;G.hull=1;T.die();
+ G.sector=99;G.dist=500;G.invuln=0;G.shield=false;G.hull=1;T.die();
  {const t=performance.now();while(!document.getElementById('monRev')&&performance.now()-t<25000)await w(200);}const rev=!!document.getElementById('monRev');
  document.getElementById('monRevYes').click();await w(6000);
  const afterMode=G.mode,hull=G.hull;

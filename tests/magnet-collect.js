@@ -13,7 +13,7 @@ const r=await p.evaluate(async()=>{const T=window.__T,G=T.G;
  const out={},Z=[];
  for(const mag of [false,true]){let got=0,N=0;
   for(let rep=0;rep<6;rep++){
-   G.invuln=999;G.boosting=true;G.boost=90;G.magnet=mag?30:0;
+   G.invuln=999;G.sector=99;G.boosting=true;G.boost=90;G.magnet=mag?30:0; /* sector=99: ворота не останавливают мир посреди замера */
    const before=new Set(T.orbs.filter(o=>o.active));
    for(let i=0;i<5;i++)T.spawnOrb(T.LANES[rep%3],1.2,-30-i*5);
    const mine=T.orbs.filter(o=>o.active&&!before.has(o));N+=mine.length;const lastZ=new Map(mine.map(o=>[o,-99]));const done=new Set();
