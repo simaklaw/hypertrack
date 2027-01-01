@@ -2,6 +2,7 @@ const {chromium}=require('playwright');const fs=require('fs');const S=__dirname+
 (async()=>{
 let h=fs.readFileSync((process.argv[2]||require('path').resolve(__dirname,'../index.html')),'utf8');
 h=h.replace("runStep();\n});","window.__T={G,MON,die,get credits(){return credits},obstacles,diffSet:k=>{diffKey=k}};runStep();\n});");
+h=h.replace(/src="models\//g,'src="../models/'); /* копия лежит в tests/ */
 fs.writeFileSync(S+'.tmp_mon.html',h);
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:390,height:780},hasTouch:true});const errs=[];
