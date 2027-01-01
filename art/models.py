@@ -9,7 +9,16 @@ from PIL import Image
 # имя: (размер базовой текстуры, поворот вокруг Y в градусах, свечение неона)
 MODELS = {'wall': (1024, 0, 1), 'asteroid': (512, 0, 1), 'hurdle': (512, 0, 1), 'pylon': (512, 0, 1),
           'ring': (512, 0, 1), 'boss': (1024, 90, 1), 'station': (512, 0, 1), 'station_ring': (512, 0, 1),
-          'station_disc': (512, 0, 1), 'tower': (512, 0, 1), 'crane': (512, 0, 1)}
+          'station_disc': (512, 0, 1), 'tower': (512, 0, 1), 'crane': (512, 0, 1),
+          'ring_arc': (512, 0, 1), 'cruiser': (512, 90, 1),
+          # корабли магазина: нос по -z (вперёд по трассе)
+          **{n: (1024, -90, 1) for n in ('ship', 'ship_silver', 'ship_white', 'ship_dark', 'ship_red', 'ship_fighter',
+                                          'ship_pink', 'ship_purple', 'ship_blue', 'ship_cyan', 'car')},
+          'ship_small': (1024, 180, 1),
+          # модули
+          'engine': (512, -90, 1), 'engine_fan': (512, 180, 1), 'spoiler': (512, 0, 1), 'fin': (512, -90, 1),
+          'reactor': (512, 0, 1), 'reactor_core': (512, 90, 1), 'projector': (512, 180, 1), 'booster': (512, -90, 1),
+          'cockpit_module': (512, 180, 1), 'cannon': (512, -90, 1), 'turret': (512, -90, 1), 'turret_small': (512, -90, 1)}
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 N = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
@@ -80,6 +89,14 @@ for name, (size, rot, glow) in MODELS.items():
     base = 0
     for r in j['scenes'][j.get('scene', 0)]['nodes']: walk(r, np.eye(4))
     p = np.concatenate(P); n = np.concatenate(Nr); u = np.concatenate(U); ix = np.concatenate(I)
+    if name == 'booster':  # над моделью висит «надпись» из мусорной геометрии: отрезаем по разрыву высоты
+        tri = ix.reshape(-1, 3); cy = p[tri, 1].mean(1)
+        lo, hi = p[:, 1].min(), p[:, 1].max()
+        h, e = np.histogram(cy, bins=120, range=(lo, hi))
+        gap = next(e[i] for i in range(60, 120) if h[i] <= 2)
+        tri = tri[cy < gap]; used = np.unique(tri); remap = np.zeros(len(p), np.uint32); remap[used] = np.arange(len(used))
+        p, n, u, ix = p[used], n[used], u[used], remap[tri].ravel()
+        print('booster: отрезано выше', round(float(gap), 3), 'из', round(float(hi), 3))
     t = math.radians(rot); R = np.array([[math.cos(t), 0, math.sin(t)], [0, 1, 0], [-math.sin(t), 0, math.cos(t)]])
     p = p @ R.T; n = n @ R.T
     p -= (p.max(0) + p.min(0)) / 2
@@ -90,6 +107,11 @@ for name, (size, rot, glow) in MODELS.items():
         assert not tr.get('rotation')
         u = u * np.array(tr.get('scale', [1, 1]), np.float32) + np.array(tr.get('offset', [0, 0]), np.float32)
     col = image(j, bin_, pbr['baseColorTexture'])
+    if name == 'engine':  # брак текстуры Meshy: сопла залиты плоским жёлто-зелёным — перекрашиваем в голубую плазму
+        h = np.asarray(col.convert('RGB')).astype(np.float32)
+        g = (h[..., 1] > 60) & (h[..., 1] > h[..., 2] * 2) & (h[..., 1] > h[..., 0] * .95)
+        h[g] = np.clip(h[g][:, 1:2] * np.array([.45, 1.35, 1.75], np.float32), 0, 255)
+        col = Image.fromarray(h.astype(np.uint8))
     d = {'s': [round(float(x), 4) for x in p.max(0) - p.min(0)], 'p': b64(p.astype(np.float32)),
          'n': b64((n * 32767).astype(np.int16)), 'u': b64(u.astype(np.float32)),
          'i': b64(ix.astype(np.uint16 if len(p) < 65536 else np.uint32)), 'i32': int(len(p) >= 65536),
