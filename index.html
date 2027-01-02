@@ -6248,7 +6248,7 @@ const BOOM=(function(){
 
 function die(){
   if(G.mode!=='run')return;setMode('dying');G.deathT=0;G.shake=RM?.4:1.7;G.dmgPulse=1;
-  BOOM.start(G.x,G.y);for(const o of orbs)if(o.active){o.active=false;o.g.visible=false;}
+  BOOM.start(G.x,G.y);for(const o of orbs)if(o.active&&o.g.position.z>-14){o.active=false;o.g.visible=false;}
   sparks(G.x,G.y+.4,-1,60,{speed:[6,22],life:[.5,1.3]});
   shipG.visible=false;shipShadow.visible=false;shipGlow.visible=false;trailMat.uniforms.uInt.value=0;
   $('crit').classList.add('on');$('speed').textContent='0';
