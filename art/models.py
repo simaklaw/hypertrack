@@ -19,6 +19,8 @@ MODELS = {'wall': (1024, 0, 1), 'asteroid': (512, 0, 1), 'hurdle': (512, 0, 1), 
           'engine': (512, -90, 1), 'engine_fan': (512, 180, 1), 'spoiler': (512, 0, 1), 'fin': (512, -90, 1),
           'reactor': (512, 0, 1), 'reactor_core': (512, 90, 1), 'projector': (512, 180, 1), 'booster': (512, -90, 1),
           'cockpit_module': (512, 180, 1), 'cannon': (512, -90, 1), 'turret': (512, -90, 1), 'turret_small': (512, -90, 1)}
+# все текстуры — в исходном разрешении 1024: на 512 модели выглядели мыльно
+MODELS = {n: (1024, r, g) for n, (_, r, g) in MODELS.items()}
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 N = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
@@ -60,9 +62,9 @@ def uri(im, size, q):
     f = io.BytesIO(); im.save(f, 'WEBP', quality=q, method=6)
     return 'data:image/webp;base64,' + base64.b64encode(f.getvalue()).decode()
 
-def neon(im):
+def neon(im, sz=256):
     """карта свечения: только яркие насыщенные участки базовой текстуры (неон, лава, огни)"""
-    h = np.asarray(im.convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32) / 255
+    h = np.asarray(im.convert('RGB').resize((sz, sz), Image.LANCZOS)).astype(np.float32) / 255
     v = h.max(2); s = (v - h.min(2)) / np.maximum(v, 1e-3)
     m = np.clip((s - .45) / .25, 0, 1) * np.clip((v - .45) / .3, 0, 1)
     return Image.fromarray((h * m[..., None] * 255).astype(np.uint8))
@@ -115,10 +117,10 @@ for name, (size, rot, glow) in MODELS.items():
     d = {'s': [round(float(x), 4) for x in p.max(0) - p.min(0)], 'p': b64(p.astype(np.float32)),
          'n': b64((n * 32767).astype(np.int16)), 'u': b64(u.astype(np.float32)),
          'i': b64(ix.astype(np.uint16 if len(p) < 65536 else np.uint32)), 'i32': int(len(p) >= 65536),
-         'map': uri(col, size, 86)}
-    if 'normalTexture' in m: d['nm'] = uri(image(j, bin_, m['normalTexture']), 512, 88)
-    if 'metallicRoughnessTexture' in pbr: d['mr'] = uri(image(j, bin_, pbr['metallicRoughnessTexture']), 512, 82)
-    if glow: d['em'] = uri(neon(col), 256, 80)
+         'map': uri(col, size, 92)}
+    if 'normalTexture' in m: d['nm'] = uri(image(j, bin_, m['normalTexture']), 1024, 90)
+    if 'metallicRoughnessTexture' in pbr: d['mr'] = uri(image(j, bin_, pbr['metallicRoughnessTexture']), 512, 88)
+    if glow: d['em'] = uri(neon(col, 512), 512, 88)
     s = '(window.MODELS=window.MODELS||{}).' + name + '=' + json.dumps(d, separators=(',', ':')) + ';\n'
     open(f'models/{name}.js', 'w').write(s); total += len(s)
     print(name, len(p), 'верш', len(ix) // 3, 'трис', len(s) // 1024, 'КБ', d['s'])
