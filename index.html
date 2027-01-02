@@ -4588,7 +4588,6 @@ function warpTick(dt){
   if(G.mode==='pause')return;
   if(G.mode!=='run'&&G.mode!=='gate'){if(!w.done)applyBiome(w.to);world.warp=null;el.style.opacity=0;return;} /* ворота открываются во время вспышки — она доигрывает */
   w.t+=Math.min(dt,.05);
-  G.invuln=Math.max(G.invuln,.25);
   let a;
   if(w.t<WARP_IN)a=sm01(0,WARP_IN,w.t);
   else{
@@ -4596,6 +4595,7 @@ function warpTick(dt){
     a=1-sm01(WARP_IN+WARP_HOLD,WARP_IN+WARP_HOLD+WARP_OUT,w.t);
   }
   el.style.opacity=a.toFixed(3);
+  if(a>.3)G.invuln=Math.max(G.invuln,.2); /* неуязвимость только пока дорогу не видно */
   if(w.t>=WARP_IN+WARP_HOLD+WARP_OUT){world.warp=null;el.style.opacity=0;}
 }
 
