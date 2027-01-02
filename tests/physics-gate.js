@@ -9,7 +9,7 @@ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--
 const p=await b.newPage({viewport:{width:390,height:780}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/three(\.min)?\.js|three@|r128/,r=>r.fulfill({path:require('path').resolve('node_modules/three/build/three.min.js'),contentType:'application/javascript'}));
-await p.goto('file://'+TMP);await p.waitForTimeout(5000);
+await p.addInitScript(()=>{localStorage.setItem('hl3_mods2','true')});await p.goto('file://'+TMP);await p.waitForTimeout(5000);
 await p.getByText('СТАРТ',{exact:true}).first().click();
 const start=await p.evaluate(()=>{const T=window.__T;return {mode:T.G.mode,orbs:T.orbs.filter(o=>o.active).length,near:Math.max(...T.orbs.filter(o=>o.active).map(o=>o.g.position.z))};});
 await p.waitForFunction(()=>window.__T.G.mode==='run',null,{timeout:60000});
